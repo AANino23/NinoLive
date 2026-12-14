@@ -91,6 +91,12 @@ const sections = [
       "Pick a launcher or counter hit to see Bryan’s combo routes, Heat timing, wall carry, Snake Eyes finishes and Taunt traps.",
   },
   {
+    title: "Nina",
+    href: "/nina",
+    description:
+      "Study Nina Williams in Tekken 8 with close-range pressure drills, launch punish notes, matchup reminders, and embedded move clips.",
+  },
+  {
     title: "Secret Hitler",
     href: "/secret-hitler",
     description: "Open the Secret Hitler area.",

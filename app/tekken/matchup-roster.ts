@@ -18,6 +18,7 @@ export const GUIDE_FIGHTERS: Record<GuideCharacterId, string> = {
   feng: "Feng", kazuya: "Kazuya", lars: "Lars", law: "Law", ling: "Xiaoyu",
   shaheen: "Shaheen", steve: "Steve", victor: "Victor",
   roger: "Roger Jr.",
+  nina: "Nina",
 };
 
 export function getMatchupNames(guide: GuideCharacterId): string[] {

@@ -15,7 +15,8 @@ export type GuideCharacterId =
   | "victor"
   | "lars"
   | "bryan"
-  | "roger";
+  | "roger"
+  | "nina";
 
 export type PunishTier = {
   frames: string;
@@ -291,6 +292,36 @@ export const CHARACTER_PROFILES: Record<GuideCharacterId, CharacterPunishProfile
       { frames: "i15", move: "ws1", launch: true, note: "Release down into 1 for a full launch. Keep using it for larger windows unless you have drilled a specific alternative." },
     ],
   },
+  nina: {
+    displayName: "Nina",
+    whiffPunish: "uf+3 / db+3+4",
+    ladder: [
+      { frames: "i10", move: "1,2", note: "Jab punish. No launch." },
+      { frames: "i12", move: "b+1", note: "Fast high that keeps your turn from -12." },
+      {
+        frames: "i14",
+        move: "uf+3",
+        launch: true,
+        note: "Catapult Kick. Nina's fastest launch punish — take it from -14 up.",
+      },
+      {
+        frames: "i18",
+        move: "db+3+4",
+        launch: true,
+        note: "Geyser Cannon. Bigger launch for clearly -18 or worse gaps.",
+      },
+    ],
+    crouchLadder: [
+      { frames: "i11", move: "ws4", note: "Fastest option after blocking a low." },
+      { frames: "i13", move: "ws1", note: "Fast while-standing check, no launch." },
+      {
+        frames: "i15",
+        move: "ws2",
+        launch: true,
+        note: "Palm Uppercut — full combo from -15 lows.",
+      },
+    ],
+  },
 };
 
 const tierStartup = (frames: string) => parseInt(frames.replace(/\D/g, ""), 10);
@@ -522,7 +553,7 @@ const OPPONENT_MOVES: Record<string, OpponentPunishableMove[]> = {
   ],
   Nina: [
     { move: "d,DF+4 (Wipe the Floor)", minus: 37, crouching: true, note: "Her big low. Block it and take everything." },
-    { move: "qcf+3 (Sideslip)", minus: 20, crouching: true, note: "Her long low; punish from crouch." },
+    { move: "d,df,f+3 (Sideslip)", minus: 20, crouching: true, note: "Her long low; punish from crouch." },
     { move: "db+3+4 (Geyser Cannon)", minus: 17, note: "Committed mid. Free launch on block." },
     { move: "3", minus: 16, note: "i14 high she pokes with. Duck it, or block and punish." },
   ],
@@ -596,6 +627,7 @@ const MIRROR_ALIASES: Record<string, string> = {
   "Kazuya (mirror)": "Kazuya",
   "Lars (mirror)": "Lars",
   "Law (mirror)": "Law",
+  "Nina (mirror)": "Nina",
   "Steve (mirror)": "Steve",
   "Victor (mirror)": "Victor",
   "Xiaoyu (mirror)": "Xiaoyu",

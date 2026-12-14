@@ -33,6 +33,7 @@ The Tekken guides live in:
 - `app/victor/victor-guide.tsx`
 - `app/lars/lars-guide.tsx`
 - `app/bryan/bryan-guide.tsx`
+- `app/nina/nina-guide.tsx`
 
 Shared visual notation and guide UI helpers live in:
 
