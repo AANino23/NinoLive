@@ -7,13 +7,13 @@ import {
 } from "../tekken/guide-clip-layout";
 import { MoveNotation } from "../tekken/guide-ui";
 import { MatchupOpponentProfileSection } from "../tekken/matchup-opponent-sections";
-import { MatchupPunishmentSection } from "../tekken/matchup-punishment";
+import { Punishment } from "./punishment";
 import {
   getMatchupNames,
   getAdditionalMatchupBriefing,
 } from "../tekken/matchup-roster";
 import { getOkizemeDatabaseUrl } from "../tekken/opponent-clips";
-import { CHARACTER_PROFILES } from "../tekken/punishment-data";
+
 import {
   countHits,
   footage,
@@ -819,68 +819,11 @@ function Pressure({ choose, play }: { choose: Choose; play: Play }) {
   );
 }
 
-function Punishment({ choose, play }: { choose: Choose; play: Play }) {
-  const profile = CHARACTER_PROFILES.bryan;
-  return (
-    <>
-      <div className={ui.kicker}>Block punishment</div>
-      <h2>Check range and recovery</h2>
-      <p>
-        Buffer forward and neutral in block stun for the i14 launch. Jet Upper
-        is high. Against crouching recovery, take a mid that reaches.
-      </p>
-      <div className={ui.grid}>
-        {[profile.ladder, profile.crouchLadder].map((tiers, i) => (
-          <section key={i}>
-            <h3>{i ? "From crouch" : "Standing"}</h3>
-            {tiers.map((tier) => (
-              <div className={ui.punish} key={tier.frames}>
-                <div className={ui.inline}>
-                  <b>{tier.frames}</b>
-                  <Input value={tier.move} />
-                  <button
-                    className={ui.link}
-                    onClick={() =>
-                      play(tier.move, { label: tier.move, search: tier.move })
-                    }
-                  >
-                    ▶ Clip
-                  </button>
-                  {tier.launch && (
-                    <button
-                      className={ui.link}
-                      onClick={() =>
-                        choose(starters.find((s) => s.input === tier.move)!.id)
-                      }
-                    >
-                      Combo →
-                    </button>
-                  )}
-                </div>
-                <p>{tier.note}</p>
-              </div>
-            ))}
-          </section>
-        ))}
-      </div>
-      <div className={ui.next}>
-        <h3>Whiff confirmation</h3>
-        <p>
-          Alternate a short jab, a long recovery and dash guard in practice.
-          Make the jab miss and check the range before buffering Jet Upper. Save
-          the long two-hit mid for the big recovery. Lose a rep for swinging
-          into guard.
-        </p>
-      </div>
-    </>
-  );
-}
-
 export function BryanGuide() {
   const [section, setSection] = useState<Section>("Combos");
   const [starter, setStarter] = useState(starters[0]);
   const [variant, setVariant] = useState(0);
-  const [opponent, setOpponent] = useState(roster[0]);
+  const [opponent, setOpponent] = useState("Dragunov");
   const [clip, setClip] = useState<GuideActiveClip | null>(null);
   const play: Play = (clipKey, clip, characterSlug = "bryan") =>
     setClip((prev) =>
@@ -939,7 +882,19 @@ export function BryanGuide() {
               </div>
             ) : section === "Punishment" ? (
               <div>
-                <Punishment play={play} choose={choose} />
+                <Punishment
+                  play={play}
+                  choose={choose}
+                  active={clip?.clipKey}
+                  roster={roster}
+                  opponent={opponent}
+                  clear={() => setClip(null)}
+                  profile={() => switchTo("Matchups")}
+                  change={(name) => {
+                    setClip(null);
+                    setOpponent(name);
+                  }}
+                />
               </div>
             ) : (
               <article className="min-w-0">
@@ -961,15 +916,14 @@ export function BryanGuide() {
                     ))}
                   </select>
                 </div>
+                <button
+                  className={ui.link}
+                  onClick={() => switchTo("Punishment")}
+                >
+                  Defend against {opponent} · strings, movement & punishes →
+                </button>
                 {extra && <p>{extra.briefing}</p>}
                 <MatchupOpponentProfileSection
-                  opponentName={opponent}
-                  onPlayClip={play}
-                  activeClipKey={clip?.clipKey}
-                />
-                <MatchupPunishmentSection
-                  characterId="bryan"
-                  accent="rose"
                   opponentName={opponent}
                   onPlayClip={play}
                   activeClipKey={clip?.clipKey}
