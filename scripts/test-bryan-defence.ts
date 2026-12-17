@@ -5,6 +5,8 @@ import {
   branches,
   findMoves,
   findCommand,
+  videoInput,
+  outcome,
   blockLabel,
   punish,
   hits,
@@ -123,6 +125,14 @@ assert.equal(findCommand(list, "qcf+2"), list[5]);
 assert.equal(findCommand(list, "b+4,2,1,2"), undefined);
 assert.deepEqual(hits("SM, s.l, mid"), ["sm", "sl", "m"]);
 assert.equal(punish({ ...list[6], hitLevel: "sm" }), null);
+const swing = { ...list[4], command: "f,b,db,d,df,f+1" };
+assert.equal(outcome(swing), "Break 1");
+assert.equal(findCommand([swing], "f,hcf+1"), swing);
+assert.equal(findMoves([swing], "f,hcf+1", "Throws", "")[0], swing);
+assert.equal(videoInput("king", swing.command), "f,hcf+1");
+assert.equal(videoInput("king", "f,b,db,d,df,f+2"), "f,hcf+2");
+assert.equal(videoInput("armor-king", "AIR.f,b,db,d,df,f+1"), "AIR.f,hcf+1");
+assert.equal(videoInput("king", "f,f,F+2+4"), "f,f,F+2+4");
 console.log(
   "Bryan defence verified across",
   TEKKEN_ROSTER.length,

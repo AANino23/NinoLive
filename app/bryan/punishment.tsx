@@ -14,6 +14,8 @@ import {
   filters,
   findMoves,
   findCommand,
+  videoInput,
+  outcome,
   branches,
   blockLabel,
   punish,
@@ -67,7 +69,13 @@ function Command({ input }: { input: string }) {
   return (
     <span className={css.command} role="img" aria-label={input} title={input}>
       <span aria-hidden>
-        <MoveNotation notation={input} size="sm" accent="rose" />
+        <MoveNotation
+          notation={input
+            .replace("hcf", "b,db,d,df,f")
+            .replace("hcb", "f,df,d,db,b")}
+          size="sm"
+          accent="rose"
+        />
       </span>
     </span>
   );
@@ -108,7 +116,9 @@ function Clip({
       aria-label={"Watch " + text}
       className={css.clip}
       aria-pressed={ctx.active === id}
-      onClick={() => ctx.play(id, { label: text, search: input }, slug)}
+      onClick={() =>
+        ctx.play(id, { label: text, search: videoInput(slug, input) }, slug)
+      }
     >
       <Command input={input} />
       <span aria-hidden>▶</span>
@@ -553,8 +563,8 @@ function Detail({
           {m.startup || "—"}
         </div>
         <div>
-          <small>On block</small>
-          {m.block || "—"}
+          <small>{throwEnd ? "Throw defence" : "On block"}</small>
+          {outcome(m)}
         </div>
         <div>
           <small>Transition</small>
@@ -601,7 +611,7 @@ function Detail({
                   ? "Avoid the setup. There is no break once the grab connects."
                   : seq.length > 1
                     ? "Check how the throw triggers. A throw on hit and a grab after a blocked string need different answers."
-                    : "Recognise the grab and break on contact. The frame value on a throw is not a block punish."
+                    : "Read the grab animation and input the break on contact."
                 : m.hitLevel.includes("!")
                   ? "Avoid this hit or interrupt the wind-up before it connects."
                   : m.block.includes("~") || m.block.includes("/")
@@ -657,7 +667,7 @@ function Detail({
             <button key={x.command + i} onClick={() => open(x)}>
               <code>{x.command}</code>
               <Heights move={x} />
-              <b>{x.block || "—"} ›</b>
+              <b>{outcome(x)} ›</b>
             </button>
           ))}
         </div>
@@ -836,7 +846,7 @@ function Finder({
               >
                 <div className={css.row}>
                   <b>{groupLabel(m)}</b>
-                  <code>{m.block}</code>
+                  <code>{outcome(m)}</code>
                 </div>
                 <div className={css.wrap}>
                   <code>{m.command}</code>

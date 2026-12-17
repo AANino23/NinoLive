@@ -240,11 +240,32 @@ export const filters = [
 ] as const;
 export type Filter = (typeof filters)[number];
 
-function simple(s: string) {
+// The database expands motions while the video library still uses shorthand.
+function shortMotion(s: string) {
   return s
     .toLowerCase()
+    .replace(/b,db,d,df,f/g, "hcf")
+    .replace(/f,df,d,db,b/g, "hcb")
     .replace(/d,df,f/g, "qcf")
     .replace(/d,db,b/g, "qcb")
+    .replace(/^(ws|wr)\+/, "$1");
+}
+
+export function videoInput(slug: string, command: string) {
+  if (["king", "armor-king", "devil-jin"].includes(slug))
+    return command.replace(/f,b,db,d,df,f(?=\+[12])/i, "f,hcf");
+  if (["kuma", "panda"].includes(slug))
+    return command.replace(/^f,df,d,db,b(?=,f\+1\+2)/i, "hcb");
+  return command;
+}
+
+export function outcome(m: Move) {
+  if (hits(m.hitLevel).at(-1) === "t") return blockLabel(m);
+  if (m.hitLevel.includes("!")) return "Unblockable";
+  return m.block || "—";
+}
+function simple(s: string) {
+  return shortMotion(s)
     .replace(/f,f,f/g, "wr")
     .replace(/[\s.+,/:~]/g, "");
 }
@@ -254,13 +275,8 @@ export function findCommand(list: Move[], command: string) {
     list.find((m) => m.command.toLowerCase() === command.toLowerCase());
   if (exact) return exact;
   // Preserve the distinction between simultaneous buttons and a string.
-  const normal = (s: string) =>
-    s
-      .toLowerCase()
-      .replace(/d,df,f/g, "qcf")
-      .replace(/d,db,b/g, "qcb")
-      .replace(/^(ws|wr)\+/, "$1");
-  return list.find((m) => normal(m.command) === normal(command));
+  const wanted = shortMotion(command);
+  return list.find((m) => shortMotion(m.command) === wanted);
 }
 
 export function findMoves(
@@ -302,7 +318,7 @@ export function findMoves(
         case "Throws":
           return seq.endsWith("t");
         case "Plus":
-          return /^\+[1-9]/.test(m.block);
+          return !seq.endsWith("t") && /^\+[1-9]/.test(m.block);
         case "Homing":
           return m.homing;
         case "Armour":
