@@ -70,7 +70,7 @@ const sections = [
     title: "Bryan",
     href: "/bryan",
     description:
-      "Study Bryan Fury in Tekken 8 with keepout kick drills, snake edge notes, matchup reminders, and embedded move clips.",
+      "Pick a launcher or counter hit to see Bryan’s combo routes, Heat timing, wall carry, Snake Eyes finishes and Taunt traps.",
   },
   {
     title: "Secret Hitler",

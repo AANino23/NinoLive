@@ -142,34 +142,6 @@ export const EXTRA_OPPONENT_PUNISHES: Record<string, OpponentPunishableMove[]> =
       "note": "Mid check. Contest with your own timing."
     }
   ],
-  "Bryan": [
-    {
-      "move": "df+2",
-      "minus": 15,
-      "note": "Hopkick. Block and launch."
-    },
-    {
-      "move": "f+2,1 (Hatchet)",
-      "minus": 17,
-      "note": "Keepout kick string. Block both, launch."
-    },
-    {
-      "move": "b+4 (Snake Edge)",
-      "minus": 26,
-      "crouching": true,
-      "note": "Slow sweep — the classic launch punish."
-    },
-    {
-      "move": "f+3",
-      "minus": 16,
-      "note": "Long keepout kick. Weave on approach."
-    },
-    {
-      "move": "DF+1,2",
-      "minus": 15,
-      "note": "Double Body Blow. His df+1 string ender — launch it."
-    }
-  ],
   "Claudio": [
     {
       "move": "df+2",

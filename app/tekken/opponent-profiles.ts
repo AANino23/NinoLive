@@ -156,25 +156,18 @@ export const OPPONENT_PROFILES: Record<string, OpponentProfile> = {
   },
   "Bryan": {
     slug: "bryan",
-    archetype: "Keepout and counter-hit destruction",
-    gamePlan: "Bryan controls mid-range with keepout kicks and counter-hit fishing. He wants you at the tip of his range where his CH damage is safest — close the distance or make him whiff, then punish.",
-    watchFor: ["Signature keepout kick. Block it every time — the punish is a full launch.","Slow low that Bryan players love to throw out. Block and launch — no guessing required.","Long-range poke that controls neutral. Weave on approach rather than running straight in."],
+    archetype: "Keepout and counter hits",
+    gamePlan: "Bryan wants a dash or a predictable jab to intercept. Walk him down behind guard, stop just short of his side kick and punish the whiff. Keep an escape route open at the wall.",
+    watchFor: [
+      "A blocked b+1 leaves him at +4. Recognise the elbow before challenging.",
+      "His f+3 knee is neutral or better on block. A block here gives you no guaranteed punish.",
+      "Distinguish the quick Hatchet from the much slower Snake Edge before choosing your rising punish.",
+    ],
     threats: [
-        {
-            "label": "Hatchet kick (f+2,1)",
-            "search": "f+2,1",
-            "note": "Signature keepout kick. Block it every time — the punish is a full launch."
-        },
-        {
-            "label": "Snake edge (df+3)",
-            "search": "df+3",
-            "note": "Slow low that Bryan players love to throw out. Block and launch — no guessing required."
-        },
-        {
-            "label": "Keepout kick (f+3)",
-            "search": "f+3",
-            "note": "Long-range poke that controls neutral. Weave on approach rather than running straight in."
-        }
+      { label: "Hatchet Kick (qcb+3)", search: "qcb+3", note: "Low, −13 on block. A hit leaves Bryan at +5." },
+      { label: "Snake Edge (df+3)", search: "df+3", note: "Homing sweep. Block low and launch from crouch at −26." },
+      { label: "Middle Side Kick (3+4)", search: "3+4", note: "Long mid that launches on counter hit. At the tip, short punishes may miss." },
+      { label: "Knee Strike (f+3)", search: "f+3", note: "Close mid. Vary the timing of your response to avoid a counter hit." },
     ],
   },
   "Claudio": {
