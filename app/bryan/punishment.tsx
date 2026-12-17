@@ -13,6 +13,7 @@ import {
   levels,
   filters,
   findMoves,
+  findCommand,
   branches,
   blockLabel,
   punish,
@@ -35,6 +36,7 @@ type Context = Controls & {
   name: Fighter;
   moves: Move[];
   p2: boolean;
+  inspect?: (m: Move) => void;
 };
 type Props = Controls & {
   opponent: string;
@@ -173,10 +175,7 @@ function Response({ action, ctx }: { action: Action; ctx: Context }) {
   );
 }
 function lookup(ctx: Context, command: string) {
-  return (
-    ctx.moves.find((m) => m.command === command) ??
-    ctx.moves.find((m) => m.command.toLowerCase() === command.toLowerCase())
-  );
+  return findCommand(ctx.moves, command);
 }
 
 function MoveFace({ input, ctx }: { input: string; ctx: Context }) {
@@ -188,6 +187,21 @@ function MoveFace({ input, ctx }: { input: string; ctx: Context }) {
         <code>{input}</code>
         {m && <Heights move={m} />}
       </div>
+      {m && ctx.inspect && (
+        <button
+          className={css.check}
+          onClick={() => ctx.inspect?.(m)}
+          title="Check frames and alternative endings"
+          aria-label={"Check " + input + " in Find a move"}
+        >
+          {hits(m.hitLevel).at(-1) === "t"
+            ? "Throw details"
+            : m.block && !m.hitLevel.includes("!")
+              ? m.block + " on block"
+              : "Move details"}{" "}
+          ›
+        </button>
+      )}
     </div>
   );
 }
@@ -469,6 +483,44 @@ function Tools({ ctx }: { ctx: Context }) {
   );
 }
 
+function Gap({ m }: { m: Move }) {
+  const gap = m.interrupt;
+  if (!gap && !m.jails) return null;
+  return (
+    <div className={css.gap}>
+      <small>Inside the string</small>
+      {m.jails && (
+        <p>
+          {m.jailAfter
+            ? "Jails after block " +
+              m.jailAfter +
+              ". Hold guard for the next hit."
+            : "Some hits jail. Check the exact timing before ducking or pressing."}
+        </p>
+      )}
+      {gap && (
+        <p>
+          <strong>
+            After block {gap.after} · i{gap.startup} interrupt
+          </strong>{" "}
+          {gap.startup < 10 ? (
+            "Too tight for Bryan’s jab. Guard the extension."
+          ) : (
+            <>
+              Test{" "}
+              <Command
+                input={hits(m.hitLevel)[gap.after - 1] === "l" ? "FC.d+1" : "1"}
+              />{" "}
+              as blockstun ends. Check for evasion, armour and a faster branch
+              before committing.
+            </>
+          )}
+        </p>
+      )}
+    </div>
+  );
+}
+
 function Detail({
   m,
   ctx,
@@ -486,8 +538,9 @@ function Detail({
     m.pushback ||
     (ctx.name === "Paul" && /^(qcf\+2|d,df,f\+2|d\+4,2)/i.test(m.command));
   const posture = m.transition || m.crouches;
+  const throwEnd = seq.at(-1) === "t";
   return (
-    <div className={css.detail}>
+    <div className={css.detail} id="bryan-move-detail">
       <h3>{groupLabel(m)}</h3>
       <div className={css.facts}>
         <Clip input={m.command} ctx={ctx} />
@@ -511,8 +564,8 @@ function Detail({
       <div className={css.wrap}>
         {m.homing && <span className={css.badge}>Homing</span>}
         {m.armour && <span className={css.badge}>Armour</span>}
-        {m.jails && <span className={css.badge}>Jailing hits</span>}
       </div>
+      <Gap m={m} />
       <div className={css.verdict}>
         {ans ? (
           <>
@@ -537,13 +590,23 @@ function Detail({
           </>
         ) : (
           <>
-            <b>{blockLabel(m)}</b>
+            {throwEnd && ["1", "2", "1+2"].includes(m.breakInput) ? (
+              <Answer input={m.breakInput} breaker ctx={ctx} />
+            ) : (
+              <b>{blockLabel(m)}</b>
+            )}
             <p>
-              {seq.at(-1) === "t"
-                ? "Check the throw animation and break. Standing guard does not stop a throw."
-                : m.block.includes("~") || m.block.includes("/")
-                  ? "Contact frame or stance can change this window. Use the value shown in the replay for the actual block."
-                  : "Watch for a continuation before taking your turn. Look for a timing or movement read in Match situations."}
+              {throwEnd
+                ? m.breakInput === "none"
+                  ? "Avoid the setup. There is no break once the grab connects."
+                  : seq.length > 1
+                    ? "Check how the throw triggers. A throw on hit and a grab after a blocked string need different answers."
+                    : "Recognise the grab and break on contact. The frame value on a throw is not a block punish."
+                : m.hitLevel.includes("!")
+                  ? "Avoid this hit or interrupt the wind-up before it connects."
+                  : m.block.includes("~") || m.block.includes("/")
+                    ? "Contact frame or stance can change this window. Use the value shown in the replay for the actual block."
+                    : "Watch for a continuation before taking your turn. Look for a timing or movement read in Match situations."}
             </p>
           </>
         )}
@@ -565,18 +628,27 @@ function Detail({
             <Clip ctx={ctx} input={plan.other} />
           </div>
           <p>{plan.change}</p>
+          {plan.alternative && (
+            <Answer
+              input={plan.alternative}
+              ctx={ctx}
+              breaker={plan.action === "Break"}
+            />
+          )}
         </div>
       )}
-      {!plan && seq.at(-1) === "h" && seq.length > 1 && (
+      {!plan && !m.jails && seq.at(-1) === "h" && seq.length > 1 && (
         <p>
-          {m.jails
-            ? "Some hits jail. Check the exact gap before trying to duck."
-            : "Test a crouch on the last high after blocking the opener. If the hits jail, stay standing. Check for a mid alternative below."}
+          Test a crouch on the last high after blocking the opener. If the hits
+          jail, stay standing. Check for a mid alternative below.
         </p>
       )}
       {list.length > 0 && (
         <div className={css.related}>
-          <small>Same opener · {list.length} alternatives</small>
+          <small>
+            Same opener · {list.length}{" "}
+            {list.length === 1 ? "alternative" : "alternatives"}
+          </small>
           <p>
             Record the stop and the extension. The listed block window applies
             only if the attack ends here.
@@ -603,6 +675,7 @@ function Detail({
 }
 
 function Finder({
+  initial,
   ctx,
   failed,
   retry,
@@ -610,11 +683,12 @@ function Finder({
   ctx: Context;
   failed: boolean;
   retry: () => void;
+  initial?: Move;
 }) {
-  const [search, setSearch] = useState("");
+  const [search, setSearch] = useState(initial?.command ?? "");
   const [pattern, setPattern] = useState("");
   const [filter, setFilter] = useState<Filter>("All");
-  const [selected, select] = useState<Move>();
+  const [selected, select] = useState<Move | undefined>(initial);
   const [page, setPage] = useState(0);
   const results = findMoves(ctx.moves, search, filter, pattern);
   const rows = results.slice(page * 8, page * 8 + 8);
@@ -622,6 +696,16 @@ function Finder({
   function reset() {
     select(undefined);
     setPage(0);
+  }
+  function showDetail(m: Move) {
+    select(m);
+    const panel = document.getElementById("bryan-move-detail");
+    if (
+      panel &&
+      (panel.getBoundingClientRect().top < 0 ||
+        panel.getBoundingClientRect().top > window.innerHeight * 0.7)
+    )
+      panel.scrollIntoView({ block: "start" });
   }
   function changePage(n: number) {
     setPage(n);
@@ -706,7 +790,9 @@ function Finder({
       />
       <div className={css.row}>
         <div className={css.wrap} aria-live="polite">
-          <b>{results.length} matches</b>
+          <b>
+            {results.length} {results.length === 1 ? "match" : "matches"}
+          </b>
           {pattern && (
             <Heights move={{ hitLevel: pattern.split("").join(",") }} />
           )}
@@ -731,6 +817,14 @@ function Finder({
           </div>
         )}
       </div>
+      {(filter === "Interrupts" || filter === "Jails") && (
+        <p className={css.scope}>
+          {filter === "Interrupts"
+            ? "Documented gaps on block with time for at least an i10 attempt."
+            : "Strings with documented jailing hits."}{" "}
+          Unlisted strings may have other gaps. Check the timing in Practice.
+        </p>
+      )}
       {current ? (
         <div className={css.board}>
           <div className={css.list} role="group" aria-label="Matching moves">
@@ -738,7 +832,7 @@ function Finder({
               <button
                 key={m.command + i}
                 aria-pressed={current === m}
-                onClick={() => select(m)}
+                onClick={() => showDetail(m)}
               >
                 <div className={css.row}>
                   <b>{groupLabel(m)}</b>
@@ -751,7 +845,7 @@ function Finder({
               </button>
             ))}
           </div>
-          <Detail m={current} ctx={ctx} open={select} />
+          <Detail m={current} ctx={ctx} open={showDetail} />
         </div>
       ) : (
         <p>
@@ -764,6 +858,8 @@ function Finder({
 }
 
 function Board({
+  view,
+  setView,
   ctx,
   failed,
   retry,
@@ -772,9 +868,11 @@ function Board({
   ctx: Context;
   failed: boolean;
   retry: () => void;
+  view: string;
+  setView: (view: string) => void;
   clear: () => void;
 }) {
-  const [view, setView] = useState(views[0]);
+  const [initial, setInitial] = useState<Move>();
   const [selected, setSelected] = useState(0);
   const reads = plans[ctx.name];
   return (
@@ -785,12 +883,25 @@ function Board({
         label="Defence view"
         set={(item) => {
           clear();
+          setInitial(undefined);
           setView(item);
         }}
       />
       {view === views[0] && (
         <Patterns
-          ctx={ctx}
+          ctx={{
+            ...ctx,
+            inspect: (move) => {
+              clear();
+              setInitial(move);
+              setView(views[1]);
+              requestAnimationFrame(() =>
+                document
+                  .getElementById("bryan-move-detail")
+                  ?.scrollIntoView({ block: "start" }),
+              );
+            },
+          }}
           reads={reads}
           selected={selected}
           pick={(i) => {
@@ -799,7 +910,9 @@ function Board({
           }}
         />
       )}
-      {view === views[1] && <Finder ctx={ctx} failed={failed} retry={retry} />}
+      {view === views[1] && (
+        <Finder initial={initial} ctx={ctx} failed={failed} retry={retry} />
+      )}
       {view === views[2] && <Tools ctx={ctx} />}
       {view === views[3] && <Practice ctx={ctx} reads={reads} clear={clear} />}
     </>
@@ -874,6 +987,7 @@ export function Punishment({
 }: Props) {
   const slug = getOpponentSlug(opponent)!;
   const name = opponent.replace(/ \(mirror\)$/, "") as Fighter;
+  const [view, setView] = useState(views[0]);
   const [p2, setP2] = useState(false);
   const [data, setData] = useState<{
     key: string;
@@ -884,7 +998,7 @@ export function Punishment({
   useEffect(() => {
     if (loaded.has(slug)) return;
     const controller = new AbortController();
-    fetch("/api/bryan-defence?character=" + encodeURIComponent(slug), {
+    fetch("/api/bryan-defence?v=2&character=" + encodeURIComponent(slug), {
       signal: controller.signal,
     })
       .then(async (r) => {
@@ -940,6 +1054,8 @@ export function Punishment({
       </div>
       <Board
         key={slug}
+        view={view}
+        setView={setView}
         ctx={ctx}
         failed={!!current?.failed}
         retry={() => {

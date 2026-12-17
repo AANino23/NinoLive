@@ -4,6 +4,7 @@ import {
   parseMoves,
   branches,
   findMoves,
+  findCommand,
   blockLabel,
   punish,
   hits,
@@ -62,6 +63,66 @@ assert.equal(findMoves(list, "qcf2", "All", "")[0], list[5]);
 assert.equal(findMoves(list, "wr2", "All", "")[0], list[8]);
 assert.deepEqual(branches(list[1], list), [list[2], list[3]]);
 assert.deepEqual(branches(list[5], list), []);
+
+const scenarios = parseMoves([
+  {
+    command: "f+3,1+2",
+    hitLevel: "m,m",
+    notes: "* Interruptable by i10 from 1st block",
+  },
+  {
+    command: "1,2,3",
+    hitLevel: "h,h,m",
+    notes: "* Interrupt from 2nd block with i13",
+  },
+  {
+    command: "2,2",
+    hitLevel: "h,h",
+    notes: "* Interrupt with i9 from 1st block",
+  },
+  {
+    command: "3,1",
+    hitLevel: "m,h",
+    notes: "* Interrupt with i12 from 1st hit",
+  },
+  { command: "2,3", hitLevel: "h,h", notes: "* Does not jail" },
+  { command: "3,2", hitLevel: "m,h", notes: "* Jails from 1st block" },
+  { command: "4,2", hitLevel: "m,h", notes: "* Jails from 1st hit" },
+  { command: "uf+1+2", hitLevel: "th(h)", notes: "* Throw break: 1+2" },
+  { command: "uf+1+2", hitLevel: "th(h)", notes: "* Throw break: 1+2" },
+  { command: "2+4", hitLevel: "t", notes: "* Throw break 1 or 2" },
+  { command: "Back throw", hitLevel: "t", notes: "* Cannot throw break." },
+  {
+    command: "1,2",
+    hitLevel: "h,h",
+    notes: "* Interrupt with i14? from 1st block",
+  },
+  {
+    command: "3,4",
+    hitLevel: "m,m",
+    notes: "* Interrupt with i14 from 3rd block",
+  },
+]);
+assert.deepEqual(
+  findMoves(scenarios, "", "Interrupts", "").map((m) => m.interrupt),
+  [
+    { after: 1, startup: 10 },
+    { after: 2, startup: 13 },
+  ],
+);
+assert.deepEqual(
+  findMoves(scenarios, "", "Jails", "").map((m) => m.jailAfter),
+  [1],
+);
+assert.deepEqual(findMoves(scenarios, "", "Throws", "").map(blockLabel), [
+  "Break 1+2",
+  "Break 1 or 2",
+  "Unbreakable throw",
+]);
+assert.equal(findCommand(list, "qcf+2"), list[5]);
+assert.equal(findCommand(list, "b+4,2,1,2"), undefined);
+assert.deepEqual(hits("SM, s.l, mid"), ["sm", "sl", "m"]);
+assert.equal(punish({ ...list[6], hitLevel: "sm" }), null);
 console.log(
   "Bryan defence verified across",
   TEKKEN_ROSTER.length,

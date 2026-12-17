@@ -12,6 +12,8 @@ export type Move = {
   homing: boolean;
   armour: boolean;
   jails: boolean;
+  jailAfter?: number;
+  interrupt?: { after: number; startup: number };
   breakInput: string;
 };
 export type Window = {
@@ -26,6 +28,8 @@ export const levels = {
   l: "Low",
   t: "Throw",
   s: "Special",
+  sm: "Special mid",
+  sl: "Special low",
 } as const;
 export type Level = keyof typeof levels;
 
@@ -33,7 +37,13 @@ export function hits(raw: string) {
   return raw
     .toLowerCase()
     .split(/\s*,\s*/)
-    .map((x) => (x.trim() === "sm" ? "m" : x.trim()[0]))
+    .map(
+      (x) =>
+        x
+          .trim()
+          .replace(".", "")
+          .match(/^s[ml]/)?.[0] ?? x.trim()[0],
+    )
     .filter((x): x is Level => Object.hasOwn(levels, x));
 }
 
@@ -47,16 +57,50 @@ function field(value: unknown, size = 70) {
     : "";
 }
 
+// A gap on hit, a trade or an estimated gap is not an on-block interrupt.
+function interruptWindow(notes: string) {
+  const first = notes.match(
+    /\binterrupt(?: with|[ai]ble by) i(\d+) (?:from|on) (\d+)(?:st|nd|rd|th) block(?=\s*(?:\*|$))/i,
+  );
+  const reverse = notes.match(
+    /\binterrupt from (\d+)(?:st|nd|rd|th) block with i(\d+)(?=\s*(?:\*|$))/i,
+  );
+  if (!first && !reverse) return;
+  return {
+    after: Number(first?.[2] ?? reverse?.[1]),
+    startup: Number(first?.[1] ?? reverse?.[2]),
+  };
+}
+function throwBreak(notes: string) {
+  if (
+    /cannot throw break|unbreakable throw|\b(?:throw )?break:?\s*none/i.test(
+      notes,
+    )
+  )
+    return "none";
+  if (/depending on .{1,25}input/i.test(notes)) return "";
+  return (
+    notes.match(/\b(?:throw break:?|break:)\s*(1\+2|1 or 2|[12])\b/i)?.[1] ??
+    notes.match(/\b(1\+2|1 or 2|[12]) (?:throw )?break\b/i)?.[1] ??
+    ""
+  );
+}
 export function parseMoves(data: unknown) {
   if (!Array.isArray(data)) return [];
   const rows: Move[] = [];
+  const seen = new Set<string>();
   for (const m of data) {
     if (!m || typeof m !== "object" || typeof m.command !== "string") continue;
     const hitLevel = field(m.hitLevel);
-    if (!hits(hitLevel).length) continue;
+    const count = hits(hitLevel).length;
+    if (!count) continue;
     const notes = field(m.notes, 3000);
     const tags = field(m.tags);
-    rows.push({
+    const jail = notes.match(
+      /(?:^|\* )jails? (?:from|on) (\d+)(?:st|nd|rd|th) block(?=\s*(?:\*|$))/i,
+    );
+    const gap = interruptWindow(notes);
+    const move: Move = {
       command: field(m.command, 120),
       name: field(m.name),
       hitLevel,
@@ -69,10 +113,17 @@ export function parseMoves(data: unknown) {
       pushback: /pushback|push back/i.test(notes),
       homing: /\bhoming\b/i.test(tags + " " + notes),
       armour: /power crush/i.test(notes) || /\bpc\b/i.test(tags),
-      jails: /\bjails?\b/i.test(notes),
-      breakInput:
-        notes.match(/\b(1\+2|1 or 2|[12]) (?:throw )?break\b/i)?.[1] ?? "",
-    });
+      jails:
+        /(?:^|\* )jails?\b(?! from \d+(?:st|nd|rd|th) (?:normal )?hit)/i.test(
+          notes,
+        ),
+      jailAfter: jail && Number(jail[1]) < count ? Number(jail[1]) : undefined,
+      interrupt: gap && gap.after < count ? gap : undefined,
+      breakInput: throwBreak(notes),
+    };
+    const key = JSON.stringify(move);
+    if (!seen.has(key)) rows.push(move);
+    seen.add(key);
   }
   return rows;
 }
@@ -84,7 +135,7 @@ export function punish(m: Move): Window | null {
     !match ||
     !final ||
     final === "t" ||
-    final === "s" ||
+    final.startsWith("s") ||
     /[!]/.test(m.hitLevel)
   )
     return null;
@@ -141,8 +192,11 @@ export function punish(m: Move): Window | null {
 }
 
 export function blockLabel(m: Move) {
-  if (hits(m.hitLevel).at(-1) === "t")
+  if (hits(m.hitLevel).at(-1) === "t") {
+    if (m.breakInput === "none") return "Unbreakable throw";
     return m.breakInput ? "Break " + m.breakInput : "Throw";
+  }
+  if (m.hitLevel.includes("!")) return "Unblockable hit";
   if (!m.block) return "Check recovery";
   if (/^\+\d+/.test(m.block) && !/^\+0$/.test(m.block))
     return "Respect plus frames";
@@ -176,6 +230,8 @@ export const filters = [
   "Launch window",
   "Ends high",
   "Ends low",
+  "Interrupts",
+  "Jails",
   "Throws",
   "Plus",
   "Homing",
@@ -192,6 +248,21 @@ function simple(s: string) {
     .replace(/f,f,f/g, "wr")
     .replace(/[\s.+,/:~]/g, "");
 }
+export function findCommand(list: Move[], command: string) {
+  const exact =
+    list.find((m) => m.command === command) ??
+    list.find((m) => m.command.toLowerCase() === command.toLowerCase());
+  if (exact) return exact;
+  // Preserve the distinction between simultaneous buttons and a string.
+  const normal = (s: string) =>
+    s
+      .toLowerCase()
+      .replace(/d,df,f/g, "qcf")
+      .replace(/d,db,b/g, "qcb")
+      .replace(/^(ws|wr)\+/, "$1");
+  return list.find((m) => normal(m.command) === normal(command));
+}
+
 export function findMoves(
   list: Move[],
   search: string,
@@ -202,7 +273,9 @@ export function findMoves(
   const loose = simple(query);
   return list
     .filter((m) => {
-      const seq = hits(m.hitLevel).join("");
+      const seq = hits(m.hitLevel)
+        .map((h) => (h.length === 1 ? h : "s"))
+        .join("");
       if (pattern && !seq.startsWith(pattern)) return false;
       if (
         query &&
@@ -222,6 +295,10 @@ export function findMoves(
           return seq.endsWith("h") && seq.length > 1;
         case "Ends low":
           return seq.endsWith("l");
+        case "Interrupts":
+          return (m.interrupt?.startup ?? 0) >= 10;
+        case "Jails":
+          return m.jails;
         case "Throws":
           return seq.endsWith("t");
         case "Plus":
