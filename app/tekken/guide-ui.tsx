@@ -289,6 +289,9 @@ function renderCoreToken(
     return renderCoreToken(collapsed, accent, size, `${keyPrefix}-diag`);
   }
 
+  if (token === "D*" || token === "H.D*") {
+    return <>{renderCoreToken(token.slice(0, -1), accent, size, keyPrefix)}<span className="text-xs font-bold">Charge</span></>;
+  }
   if (/^[1-4]\*$/.test(token)) {
     return <>{renderCoreToken(token[0], accent, size, keyPrefix)}<span className="text-xs font-bold">Hold</span></>;
   }

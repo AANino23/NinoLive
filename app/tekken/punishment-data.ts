@@ -10,6 +10,7 @@ export type GuideCharacterId =
   | "kazuya"
   | "alisa"
   | "law"
+  | "shaheen"
   | "victor"
   | "lars"
   | "bryan"
@@ -229,28 +230,38 @@ export const CHARACTER_PROFILES: Record<GuideCharacterId, CharacterPunishProfile
       { frames: "i17", move: "ws2", launch: true, note: "Digital Lift from crouch at -17." },
     ],
   },
+  // Standing and crouching windows from Wavu punishers and the move lists.
   law: {
     displayName: "Marshall Law",
-    whiffPunish: "b+4,3 / uf+2",
+    whiffPunish: "3+4,4 / df+2",
     ladder: [
-      { frames: "i10", move: "1,2", note: "Jab punish. No launch." },
-      { frames: "i12", move: "f+2", note: "Fast mid that keeps your turn from -12." },
-      {
-        frames: "i15",
-        move: "df+2",
-        launch: true,
-        note: "Dragon Raise hopkick. Law's main launch punish.",
-      },
-      {
-        frames: "i18",
-        move: "ws2",
-        launch: true,
-        note: "Dragon Uppercut for -18 punishes.",
-      },
+      { frames: "i10", move: "1,1,2", note: "Three highs. Hold forward for DSS at +6. Take 2,b+2 for +7 without a stance." },
+      { frames: "i12", move: "3,4", note: "High pair for the knockdown or wall splat. Both kicks must reach." },
+      { frames: "i13", move: "df+1,2", note: "Mid into weapon. Input both promptly for +9. Choose 3,4 if you want the knockdown against a standing target." },
+      { frames: "i14", move: "3+4,4", note: "Long mid kicks into a high. Confirm the spacing first. The first kick can take an extra frame at range." },
+      { frames: "i15", move: "uf+4", launch: true, note: "Tap and release for the i15 hopkick. Holding the diagonal gives the i18 flip. Against standing recovery df+2 is safer if late." },
     ],
     crouchLadder: [
-      { frames: "i11", move: "ws4", note: "Fast while-standing option after blocking a low." },
-      { frames: "i15", move: "ws2", launch: true, note: "Dragon Uppercut from crouch at -15." },
+      { frames: "i11", move: "ws4", note: "Hold forward for +12 into DSS on a normal punish. The second kick requires a counter hit." },
+      { frames: "i13", move: "ws1,2", note: "Rising mid-high. Check the reach of the second hit. If the target stays very low take ws4 into stance." },
+      { frames: "i15", move: "ws2", launch: true, note: "Rise with 2 on a grounded punish. A sliding target needs the faster rising kick float." },
+    ],
+  },
+  shaheen: {
+    displayName: "Shaheen",
+    whiffPunish: "df+2 / db+2,1",
+    ladder: [
+      { frames: "i10", move: "2,3", note: "Hold df on the high kick for +10 in Stealth Step. Release for +3 outside stance." },
+      { frames: "i12", move: "f+2,3", note: "Fast high pair with real reach. Use it at the wall. Finish promptly." },
+      { frames: "i13", move: "f:b+2", note: "Fast version only. Buffer forward during blockstun and hit back with 2 as you recover. Erases recoverable health. Take f+2,3 if uncertain." },
+      { frames: "i14", move: "db+2,1", note: "Mid into high for Heat. Use df+4,3 when a direct wall splat is worth more." },
+      { frames: "i15", move: "uf+4", launch: true, note: "Hopkick scoops a crouching recovery. If they recover standing and your timing is uncertain, df+2 is safer." },
+    ],
+    crouchLadder: [
+      { frames: "i11", move: "ws4", note: "Quick rising kick for +5. Reset your feet before threatening another slide." },
+      { frames: "i13", move: "ws3,3", note: "Both mids knock down. Do not stop the first kick in Stealth Step when taking the damage." },
+      { frames: "i15", move: "uf+4", launch: true, note: "Hopkick directly out of crouch. Hawk Edge is one frame too slow." },
+      { frames: "i16", move: "ws2", launch: true, note: "Use the rising launcher on a grounded recovery. For a blocked slide float with ws1." },
     ],
   },
   lars: {

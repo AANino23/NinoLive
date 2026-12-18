@@ -14,6 +14,12 @@ const sections = [
     description: "Pick a launcher, time the Heat Burst and adapt to the wall. Explore Roger’s stance pressure, throw mix-ups and matchup drills.",
   },
   {
+    title: "Shaheen",
+    href: "/shaheen",
+    description:
+      "Cancel Stealth Step into rising kicks, turn a slide into pressure and choose between a Heat guard break and recoverable health removal.",
+  },
+  {
     title: "Steve",
     href: "/steve",
     description:
@@ -59,7 +65,7 @@ const sections = [
     title: "Law",
     href: "/law",
     description:
-      "Study Marshall Law in Tekken 8 with dragon-sign drills, slide mix notes, matchup reminders, and embedded move clips.",
+      "Time Law’s Dragon Sign transitions, route counter hits and choose the right wall finish or slide follow-up.",
   },
   {
     title: "Victor",

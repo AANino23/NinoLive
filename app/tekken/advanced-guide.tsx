@@ -52,7 +52,17 @@ function StarterIcon({ starter }: { starter: Starter }) {
       ? { garuda: "GRF", bare: "No GRF" }
       : kit.id === "kazuya"
         ? { electric: "EWGF", wind: "WGF" }
-        : {};
+        : kit.id === "law"
+          ? {
+              hop: "Tap",
+              flip: "Hold",
+              double: "Both",
+              last: "2nd",
+              float: "Float",
+            }
+          : kit.id === "shaheen"
+            ? { guard: "Block", charge: "Hit", float: "Float" }
+            : {};
   return (
     <>
       {badges[starter.id] && (
@@ -81,6 +91,7 @@ function Icon({ input, small = false }: { input: string; small?: boolean }) {
 const filmedEntries: Record<string, string[]> = {
   steve: ["f+3", "b+3+4", "f+3+4", "3", "4", "ub+3", "b+3", "3+4", "H.df+3+4"],
   dragunov: ["3+4"],
+  law: ["H.1+2"],
   feng: ["b+3+4", "f+3+4", "b+3~4"],
   lars: ["f+3", "DEN.B", "SEN.D"],
 };
@@ -90,6 +101,7 @@ function Clip({ input, watch }: { input: string; watch: Watch }) {
   const row = moves.find((m) => m.command === search);
   const entry = filmedEntries[kit.id]?.includes(search);
   const strike =
+    !(kit.id === "shaheen" && search === "db+1") &&
     row?.hitLevel &&
     row.hitLevel !== "sp" &&
     /[1-4]/.test(search) &&

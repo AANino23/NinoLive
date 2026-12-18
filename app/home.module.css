@@ -480,6 +480,11 @@
   --right: -34%;
   --top: -10%;
 }
+.fighter[data-fighter="shaheen"] {
+  --tone: #298f84;
+  --size: 84%;
+  --right: -8%;
+}
 .fighter[data-fighter="steve"] {
   --tone: #477bcd;
   --size: 78%;

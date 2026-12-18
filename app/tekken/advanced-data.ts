@@ -125,14 +125,23 @@ export const drill = (
   task: string,
   pass: string,
 ) => ({ title, minutes: minutes + " min", moves, task, pass });
+// These stance inputs use the recording for the same strike in the move database.
+const strikeAliases: Record<string, string> = {
+  "DSS.uf+2": "uf+2",
+  "DSS.1+2": "1+2",
+  "DSS.3+4,4": "3+4,4",
+  "DSS.f+2": "f+2",
+  "SNK.df+2": "FC.df+2",
+};
 export const clipCommand = (input: string) =>
-  input === "FC.df+1:4"
+  strikeAliases[input] ??
+  (input === "FC.df+1:4"
     ? "FC.df+1,4"
     : input === "f,n,df:2"
       ? "f,n,d,df:2"
       : input === "CD.3"
         ? "f,n,d,df+3"
-        : input.replace(/~(DF|UF|D|F|B)$/, "");
+        : input.replace(/~(DF|UF|D|F|B)$/, ""));
 export function sameRoutes(starters: Starter[], starter: Starter, r: Route) {
   return starters.flatMap((other) => {
     if (other === starter || r.opener) return [];

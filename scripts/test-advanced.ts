@@ -49,6 +49,8 @@ for (const id of [
   "kazuya",
   "steve",
   "dragunov",
+  "law",
+  "shaheen",
 ] as const) {
   const feng = id === "feng";
   const kit = defence(id);
@@ -231,6 +233,8 @@ for (const id of [
           fahkumram: "lash",
           steve: "fc",
           dragunov: "ballistic",
+          law: "hop",
+          shaheen: "hop",
         }[id],
     ),
   );
@@ -304,103 +308,183 @@ for (const id of [
       );
     }
   }
+  if (id === "law" || id === "shaheen") {
+    const law = id === "law";
+    const { recall } = await import(`../app/${id}/pressure.ts`);
+    assert.equal(recall.length, 12);
+    assert.equal(drills.length, 8);
+    const burst = starters[0].routes.find((r) => r.label === "Burst → Dash")!;
+    const sequence = [starters[0].opener, ...burst.steps];
+    const at = sequence.findIndex((s) => s.event === "Heat Burst");
+    assert.equal(sequence[at - 1].input, law ? "df+1,2" : "SNK.df+2");
+    assert.equal(
+      sequence
+        .slice(0, at)
+        .reduce(
+          (sum, s) =>
+            sum +
+            (s.count ??
+              s.input.split(",").filter((p) => /[1-4]/.test(p)).length),
+          0,
+        ),
+      law ? 9 : 10,
+    );
+    for (const [target, command, block] of [
+      ["Law", "FC.df,d,df+3", "-23"],
+      ["Shaheen", "FC.df,d,DF+3", "-23a"],
+    ] as const) {
+      const float = law ? "ws4" : "ws1";
+      assert.equal(
+        kit.plans[target].find((r) => r.move === command)?.reply,
+        float,
+      );
+      assert.equal(
+        kit.punish({ ...examples[7], command, block })?.input,
+        float,
+      );
+      assert.equal(kit.followUp?.[float][0], "float");
+    }
+    assert.equal(
+      kit.punish({ ...examples[4], crouches: true })?.input,
+      law ? "b+4" : "df+4,1",
+    );
+    assert.equal(kit.punish({ ...examples[5], crouches: true })?.input, "uf+4");
+    assert.equal(kit.punish({ ...examples[10], block: "-16" })?.input, "ws2");
+    for (const s of starters) {
+      for (const route of s.routes)
+        if (route.reset)
+          assert((await import(`../app/${id}/pressure.ts`)).wake[route.reset]);
+    }
+  }
   assert.deepEqual(
     examples.map((m) => kit.punish(m)?.input),
-    id === "steve"
+    id === "law"
       ? [
           undefined,
           "1,1,2",
-          "2,2",
-          "b+1,2",
-          "1+2",
-          "f+1+2,2",
-          "u+2",
-          "WS.1,2",
-          "WS.2,2",
-          "1+2",
-          "1+2",
-          "FC.df+2",
-          "b+1,2",
+          "3,4",
+          "df+1,2",
+          "3+4,4",
+          "uf+4",
+          "uf+4",
+          "ws4",
+          "ws1,2",
+          "ws1,2",
+          "ws2",
+          "ws2",
+          "df+1,2",
         ]
-      : id === "dragunov"
+      : id === "shaheen"
         ? [
             undefined,
-            "2,1",
-            "4,1",
-            "4,1",
-            "b+4,3",
-            "df+2",
-            "df+2",
-            "ws1+2",
-            "ws1+2",
-            "ws1+2",
+            "2,3",
+            "f+2,3",
+            "f:b+2",
+            "db+2,1",
+            "uf+4",
+            "uf+4",
+            "ws4",
+            "ws3,3",
+            "ws3,3",
+            "uf+4",
             "ws2",
-            "ws2",
-            "4,1",
+            "f:b+2",
           ]
-        : id === "fahkumram"
+        : id === "steve"
           ? [
               undefined,
-              "1,4",
-              "2,1",
-              "3,1",
-              "b+1",
-              "df+2,3",
-              "b,f+4",
-              "ws4",
-              "ws1,2",
-              "ws2,4",
-              "ws3",
-              "ws3",
-              "3,1",
+              "1,1,2",
+              "2,2",
+              "b+1,2",
+              "1+2",
+              "f+1+2,2",
+              "u+2",
+              "WS.1,2",
+              "WS.2,2",
+              "1+2",
+              "1+2",
+              "FC.df+2",
+              "b+1,2",
             ]
-          : id === "kazuya"
+          : id === "dragunov"
             ? [
                 undefined,
-                "1,1,2",
-                "1+2",
-                "db+1,2",
-                "f,n,d,df:2",
-                "f,n,d,df:2",
-                "f,n,d,df:2",
-                "ws4,4",
-                "ws1,2",
-                "ws1,2",
-                "ws1,2",
+                "2,1",
+                "4,1",
+                "4,1",
+                "b+4,3",
+                "df+2",
+                "df+2",
+                "ws1+2",
+                "ws1+2",
+                "ws1+2",
                 "ws2",
-                "db+1,2",
+                "ws2",
+                "4,1",
               ]
-            : feng
+            : id === "fahkumram"
               ? [
                   undefined,
-                  "1,3",
-                  "b+4,2",
-                  "b+1+2",
-                  "b+1+2",
-                  "uf+4",
-                  "df+3",
-                  "ws4",
-                  "ws1,3",
-                  "ws1,3",
-                  "ws3",
-                  "FC.df+2",
-                  "b+1+2",
-                ]
-              : [
-                  undefined,
+                  "1,4",
                   "2,1",
-                  "f+2,4",
-                  "f+1+4",
-                  "f,n,b+2,1",
-                  "f+1+2",
-                  "f+1+2",
+                  "3,1",
+                  "b+1",
+                  "df+2,3",
+                  "b,f+4",
                   "ws4",
-                  "ws2,1",
-                  "ws2,1",
-                  "ws1",
-                  "ws1",
-                  "f+1+4",
-                ],
+                  "ws1,2",
+                  "ws2,4",
+                  "ws3",
+                  "ws3",
+                  "3,1",
+                ]
+              : id === "kazuya"
+                ? [
+                    undefined,
+                    "1,1,2",
+                    "1+2",
+                    "db+1,2",
+                    "f,n,d,df:2",
+                    "f,n,d,df:2",
+                    "f,n,d,df:2",
+                    "ws4,4",
+                    "ws1,2",
+                    "ws1,2",
+                    "ws1,2",
+                    "ws2",
+                    "db+1,2",
+                  ]
+                : feng
+                  ? [
+                      undefined,
+                      "1,3",
+                      "b+4,2",
+                      "b+1+2",
+                      "b+1+2",
+                      "uf+4",
+                      "df+3",
+                      "ws4",
+                      "ws1,3",
+                      "ws1,3",
+                      "ws3",
+                      "FC.df+2",
+                      "b+1+2",
+                    ]
+                  : [
+                      undefined,
+                      "2,1",
+                      "f+2,4",
+                      "f+1+4",
+                      "f,n,b+2,1",
+                      "f+1+2",
+                      "f+1+2",
+                      "ws4",
+                      "ws2,1",
+                      "ws2,1",
+                      "ws1",
+                      "ws1",
+                      "f+1+4",
+                    ],
   );
   const launch = findMoves(
     examples,
@@ -414,15 +498,19 @@ for (const id of [
   assert.equal(launch.includes(examples[9]), id === "kazuya");
   assert.equal(
     kit.plans.Dragunov.find((p) => p.move === "b+4,2,1")?.reply,
-    id === "steve"
-      ? "FC.df+2"
-      : id === "dragunov"
-        ? "ws2"
-        : id === "kazuya"
-          ? "ws1,2"
-          : id === "lars"
-            ? "ws1"
-            : "ws3",
+    id === "law"
+      ? "ws2"
+      : id === "shaheen"
+        ? "uf+4"
+        : id === "steve"
+          ? "FC.df+2"
+          : id === "dragunov"
+            ? "ws2"
+            : id === "kazuya"
+              ? "ws1,2"
+              : id === "lars"
+                ? "ws1"
+                : "ws3",
   );
   console.log(
     id,

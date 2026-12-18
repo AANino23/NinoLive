@@ -3,8 +3,28 @@ import { blockWindow, type Move, type Window } from "../bryan/defence";
 import type { DefenceKit } from "../bryan/punishment";
 import { CHARACTER_PROFILES } from "./punishment-data";
 
-type Player = "feng" | "lars" | "fahkumram" | "kazuya" | "steve" | "dragunov";
+type Player =
+  | "feng"
+  | "lars"
+  | "fahkumram"
+  | "kazuya"
+  | "steve"
+  | "dragunov"
+  | "law"
+  | "shaheen";
 function answer(id: Player, m: Move): Window | null {
+  // A blocked slide floats instead of giving a grounded launch.
+  if (
+    (id === "law" || id === "shaheen") &&
+    /^FC[.]df,d,df[+]3$/i.test(m.command) &&
+    /^-23a?$/.test(m.block)
+  )
+    return {
+      frames: 23,
+      crouch: true,
+      input: id === "law" ? "ws4" : "ws1",
+      note: "Airborne recovery. Float immediately and use the blocked slide route. A normal launch punish can miss.",
+    };
   const w = blockWindow(m);
   if (!w) return null;
   const { frames: f, crouch } = w;
@@ -15,6 +35,28 @@ function answer(id: Player, m: Move): Window | null {
       "Stay down and take a crouching jab if close.",
     );
   if (m.crouches) {
+    if (id === "law" || id === "shaheen") {
+      if (crouch && id === "law" && f < 15)
+        return take(
+          "ws4",
+          "Use the rising mid and hold forward. The high follow-up of ws1,2 can miss.",
+        );
+      if (!crouch && f < 13)
+        return take(
+          "db+1",
+          "The jab string starts high. Use the crouch jab if in range.",
+        );
+      if (!crouch && f === 13)
+        return take(
+          "df+1",
+          "Single mid to catch low recovery. Avoid the high.",
+        );
+      if (!crouch && f === 14)
+        return take(
+          id === "law" ? "b+4" : "df+4,1",
+          "Use the mid option against low recovery.",
+        );
+    }
     if (!crouch && id === "steve" && f < 14)
       return f === 13
         ? take(
@@ -84,6 +126,8 @@ function readings(id: Player) {
     answer(id, { block: "-" + f, hitLevel: low ? "l" : "m" } as Move)!.input;
   const steve = id === "steve",
     drag = id === "dragunov";
+  const law = id === "law",
+    shaheen = id === "shaheen";
   const quickRise = steve ? "WS.1" : "ws4";
   const jab = punish(10),
     pair = punish(12),
@@ -94,32 +138,40 @@ function readings(id: Player) {
     low = punish(13, true);
   const kaz = id === "kazuya";
   const fahk = id === "fahkumram";
-  const crouchJab = fahk || steve || drag ? "db+1" : "d+1";
+  const crouchJab = law || shaheen || fahk || steve || drag ? "db+1" : "d+1";
   const low14 = punish(14, true);
   const stagger = kaz ? "ws2" : rise;
   const mid = kaz || drag ? "df+4" : fahk ? "3" : feng ? "b+4" : "df+1";
-  const fourteen = steve
-    ? "Sonic Fang reaches at −14. Stay grounded and take the Heat entry."
-    : drag
-      ? "Use b+4,3 for Heat. At the wall f+4,3 gives the direct splat."
-      : kaz
-        ? "Time the electric manually from the first free frame. Use db+1,2 if unsure."
-        : fahk
-          ? "Elbow into the dash uppercut for Garuda, or take uf+3 to engage Heat."
-          : feng
-            ? "Take the shoulder at −14. Save the hopkick for −15."
-            : "Buffer forward and neutral, then back with 2. Finish Blue Bolt with 1. Use the shoulder if the launch timing is uncertain.";
-  const lowNote = steve
-    ? "At −13, take the rising pair into Lion Heart. At −14 Sonic Fang reaches farther. Hold crouch for the launch at −16."
-    : drag
-      ? "Use the rising tackle for Heat or ws1,3 for a wall splat. Launch with ws2 at −15."
-      : kaz
-        ? "Launch with Twin Pistons. Dash in immediately because the flip is spent."
-        : fahk
-          ? "At −13 take the elbow string into Heat. At −14 take ws2,4 into the dash uppercut."
-          : feng
-            ? "Use ws1,3 for Heat. Choose ws1,2 if the high will miss."
-            : "Use the two rising mids. At −15 switch to ws1.";
+  const fourteen = law
+    ? "Use 3+4,4 at close range. At the tip, check whether the first kick is too late."
+    : shaheen
+      ? "Take db+2,1 for Heat, or df+4,3 for the splat."
+      : steve
+        ? "Sonic Fang reaches at −14. Stay grounded and take the Heat entry."
+        : drag
+          ? "Use b+4,3 for Heat. At the wall f+4,3 gives the direct splat."
+          : kaz
+            ? "Time the electric manually from the first free frame. Use db+1,2 if unsure."
+            : fahk
+              ? "Elbow into the dash uppercut for Garuda, or take uf+3 to engage Heat."
+              : feng
+                ? "Take the shoulder at −14. Save the hopkick for −15."
+                : "Buffer forward and neutral, then back with 2. Finish Blue Bolt with 1. Use the shoulder if the launch timing is uncertain.";
+  const lowNote = law
+    ? "Use ws1,2 at −13. Switch to ws2 at −15."
+    : shaheen
+      ? "Use ws3,3 at −13, hopkick at −15 and ws2 at −16."
+      : steve
+        ? "At −13, take the rising pair into Lion Heart. At −14 Sonic Fang reaches farther. Hold crouch for the launch at −16."
+        : drag
+          ? "Use the rising tackle for Heat or ws1,3 for a wall splat. Launch with ws2 at −15."
+          : kaz
+            ? "Launch with Twin Pistons. Dash in immediately because the flip is spent."
+            : fahk
+              ? "At −13 take the elbow string into Heat. At −14 take ws2,4 into the dash uppercut."
+              : feng
+                ? "Use ws1,3 for Heat. Choose ws1,2 if the high will miss."
+                : "Use the two rising mids. At −15 switch to ws1.";
   const bears: Record<string, Slot> = {
     "1,1,1": [
       launch,
@@ -265,7 +317,7 @@ function readings(id: Player) {
       "4,4": ["whiff", mid],
       "1,2,3": [rise],
       "RLX.4,3": [
-        fahk || drag || steve ? mid : shoulder,
+        law || shaheen || fahk || drag || steve ? mid : shoulder,
         kaz ? shoulder : steve ? bolt : launch,
         "Hold both kicks, then take the i13 punish. A jab can pass over Relax.",
         "Guard the single launcher. Check the distance before committing to the mid.",
@@ -568,8 +620,24 @@ function readings(id: Player) {
     slots.Dragunov["b+4,2,1"][2] =
       "Stand through the mids and duck the high. Rise with 2 when the arm has passed. If he cancels into Sneak, keep guarding.";
   }
+  if (law || shaheen) {
+    slots.Paul["qcf+2"][2] = law
+      ? "If his back hits the wall, launch with the tap hopkick. At a distance test 3+4,4. Dash guard if it would fall short."
+      : "At the wall launch with the hopkick. On pushback test b+3+4 against a standing recovery. At the tip, dash guard.";
+    slots.Dragunov["b+4,2,1"][2] =
+      "Stay standing through the mids. Duck the final high and " +
+      (law
+        ? "rise with 2 on the miss."
+        : "hopkick on the miss. Use ws2 only when he takes longer to recover.") +
+      " If he enters Sneak, wait for the next attack.";
+    slots.Shaheen["d+3"][2] =
+      "At +4 in Stealth Step his fast high beats a jab. The crouch jab can get underneath it, but the jumping mid beats that. Block the plain low for −14. The stance transition leaves only −10.";
+    if (shaheen) {
+      slots.Bryan["qcb+3"][1] = "ws2";
+    }
+  }
   const adapt = (text: string) => {
-    if (!steve && !drag) return text;
+    if (!steve && !drag && !law && !shaheen) return text;
     const common = text
       .replaceAll("i12 pair", "i12 punish")
       .replaceAll("jab pair", "jab punish")
@@ -602,6 +670,98 @@ function readings(id: Player) {
   ) as DefenceKit["plans"];
 }
 export function defence(id: Player): DefenceKit {
+  if (id === "law" || id === "shaheen") {
+    const law = id === "law";
+    const plans = readings(id);
+    const float = law ? "ws4" : "ws1";
+    for (const target of ["Law", "Shaheen"] as const) {
+      plans[target].unshift({
+        cue: "Crouch dash into slide",
+        move: target === "Law" ? "FC.df,d,df+3" : "FC.df,d,DF+3",
+        action: "Block low",
+        reply: float,
+        timing: law
+          ? "Block the sliding foot and rise with 4. Hold forward into DSS and catch the float with the up-forward weapon."
+          : "Block the slide, rise with 1 and take 3 into Stealth Step. Do not wait for the slower launcher.",
+        other: "ws2",
+        alternative: "uf+4",
+        change:
+          "The same crouch can hide a rising mid. Stand and block the uppercut, then launch with the tap hopkick. Practise both recordings at the same distance.",
+      });
+    }
+    return {
+      id,
+      slug: id,
+      player: law ? "Law" : "Shaheen",
+      punish: (m) => answer(id, m),
+      plans,
+      launch: { "df+2": "upper", "uf+4": "hop", ws2: "rise", parry: "parry" },
+      followUp: law
+        ? { ws4: ["float", "Slide only"], "b+1+2": ["armour", "On hit"] }
+        : {
+            ws1: ["float", "Slide only"],
+            "db+2,1": ["rapid", "In Heat"],
+            "b+3+4": ["armour", "In Heat"],
+          },
+      whiff: law ? ["3+4,4", "df+2"] : ["df+2", "db+2,1"],
+      source: "https://wavu.wiki/t/" + (law ? "Law" : "Shaheen") + "_punishers",
+      extra: law
+        ? [
+            [
+              "2,b+2",
+              "i10 · stay close",
+              "The elbow gives +7 on hit. Choose this against an opponent waiting to duck a stance high.",
+            ],
+            [
+              "4,3",
+              "i13 · DSS",
+              "Hold forward for +16 guard advantage on a normal punish. They can still block. The combo requires a counter hit.",
+            ],
+            [
+              "b+4,3",
+              "i14 · wall",
+              "Homing mid into high. Use the pair to splat when both hits reach.",
+            ],
+            [
+              "df+2",
+              "i15 · standing",
+              "Safe mid against standing recoveries. If they recover crouching, tap the hopkick.",
+            ],
+            [
+              "ws4",
+              "Slide float",
+              "Hold forward on the rising kick for the airborne pickup. Use the slide route only against a floating body.",
+            ],
+          ]
+        : [
+            [
+              "df+4,3",
+              "i14 · wall",
+              "Mid into high. The direct splat keeps your Heat available.",
+            ],
+            [
+              "b+2",
+              "i14 · grey health",
+              "Single mid. Take away recoverable life when a high would be risky. Check range for the attack throw.",
+            ],
+            [
+              "df+2",
+              "i15 · standing",
+              "Safe launcher against a standing miss. A crouching normal hit gives only a small advantage.",
+            ],
+            [
+              "b+3+4",
+              "i16 · reach",
+              "Long high armour against a distant standing recovery. It can miss a crouching opponent.",
+            ],
+            [
+              "ws1",
+              "Slide float",
+              "Use the quick rising jab to catch a sliding body, then go to the slide route. A normal grounded punish needs a different move.",
+            ],
+          ],
+    };
+  }
   if (id === "steve")
     return {
       id,
