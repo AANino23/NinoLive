@@ -57,19 +57,23 @@ function Icon({ input, small = false }: { input: string; small?: boolean }) {
     </span>
   );
 }
+// A stance entry can have footage even without hit data. Air throws and
+// the automatic Clouds parry have no standalone recording in the feed.
+const filmedEntries: Record<string, string[]> = {
+  feng: ["b+3+4", "f+3+4", "b+3~4"],
+  lars: ["f+3", "DEN.B", "SEN.D"],
+};
 function Clip({ input, watch }: { input: string; watch: Watch }) {
   const { moves, kit } = useGuide();
   const search = clipCommand(input);
-  if (
-    !moves.some(
-      (m) =>
-        m.command === search &&
-        m.hitLevel &&
-        m.hitLevel !== "sp" &&
-        (/[1-4]/.test(m.command) || search === "STC.P"),
-    )
-  )
-    return <Icon input={input} />;
+  const row = moves.find((m) => m.command === search);
+  const entry = filmedEntries[kit.id]?.includes(search);
+  const strike =
+    row?.hitLevel &&
+    row.hitLevel !== "sp" &&
+    /[1-4]/.test(search) &&
+    !search.startsWith("AIR.");
+  if (!entry && !strike) return <Icon input={input} />;
   return (
     <button
       className={css.clip}
@@ -716,11 +720,7 @@ function MoveList({ watch, choose }: { watch: Watch; choose: Choose }) {
                 <code>{m.command}</code>
               </div>
               <div className={ui.inline}>
-                {m.hitLevel && /\d/.test(m.command) ? (
-                  <Clip input={m.command} watch={watch} />
-                ) : (
-                  <Icon input={m.command} />
-                )}
+                <Clip input={m.command} watch={watch} />
                 {routes.map((route) => (
                   <button
                     key={route.id}

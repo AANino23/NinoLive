@@ -128,12 +128,21 @@ export async function resolveOkizemeMove(
   return best ?? null;
 }
 
+// Keep this alias specific to Feng. Mishima crouch dashes use another motion.
+export function clipStorageKeys(character: string, move: string) {
+  const keys = new Set([move]);
+  if (character === "feng" && /^CD\.(?:1|2|1\+2)$/.test(move)) {
+    keys.add(move.replace(/^CD\./, "qcf+"));
+  }
+  keys.add(move.replace(/^d,df,f(?=[+:])/u, "qcf").replace(/^d,db,b(?=[+:])/u, "qcb"));
+  return [...keys];
+}
+
 export async function fetchOkizemePresignedUrl(
   character: string,
   move: string,
 ): Promise<string | null> {
-  // Some renamed movelist entries still store the same clip under qcf/qcb.
-  const storageKeys = new Set([move, move.replace(/^d,df,f(?=[+:])/u, "qcf").replace(/^d,db,b(?=[+:])/u, "qcb")]);
+  const storageKeys = clipStorageKeys(character, move);
   for (const key of storageKeys) {
     const response = await fetch(
       `https://okizeme.gg/api/${character}/${encodeURIComponent(key)}`,

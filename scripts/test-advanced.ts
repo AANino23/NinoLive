@@ -228,3 +228,14 @@ for (const id of ["feng", "lars"] as const) {
     "drills",
   );
 }
+
+const { clipStorageKeys } = await import("../lib/okizeme-clips.ts");
+for (const suffix of ["1", "2", "1+2"]) {
+  const command = "CD." + suffix;
+  assert.deepEqual(clipStorageKeys("feng", command), [
+    command,
+    "qcf+" + suffix,
+  ]);
+  assert.deepEqual(clipStorageKeys("kazuya", command), [command]);
+}
+assert.deepEqual(clipStorageKeys("bryan", "d,db,b+3"), ["d,db,b+3", "qcb+3"]);
