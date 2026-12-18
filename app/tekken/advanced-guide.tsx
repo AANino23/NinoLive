@@ -21,6 +21,7 @@ import {
 } from "./advanced-data";
 import ui from "../bryan/bryan.module.css";
 import css from "../roger/roger.module.css";
+import theme from "./advanced.module.css";
 
 const GuideContext = createContext<Guide | null>(null);
 function useGuide() {
@@ -43,6 +44,24 @@ type Watch = (command: string) => void;
 
 const display = (input: string) =>
   input.replace(/^hFC\./, "FC.").replace(/^AIR\./, "");
+// Mobile hides starter names. Keep resource and execution differences visible.
+function StarterIcon({ starter }: { starter: Starter }) {
+  const { kit } = useGuide();
+  const badges: Record<string, string> =
+    kit.id === "fahkumram"
+      ? { garuda: "GRF", bare: "No GRF" }
+      : kit.id === "kazuya"
+        ? { electric: "EWGF", wind: "WGF" }
+        : {};
+  return (
+    <>
+      {badges[starter.id] && (
+        <small className={theme.badge}>{badges[starter.id]}</small>
+      )}
+      <Icon input={starter.opener.input} small />
+    </>
+  );
+}
 function Icon({ input, small = false }: { input: string; small?: boolean }) {
   const { accent } = useGuide();
   return (
@@ -253,8 +272,17 @@ function WallResult({ index, watch }: { index: number; watch: Watch }) {
     </div>
   );
 }
-function CarryPicker({ watch }: { watch: Watch }) {
-  const { carry } = useGuide();
+function CarryPicker({
+  watch,
+  spent = false,
+}: {
+  watch: Watch;
+  spent?: boolean;
+}) {
+  const guide = useGuide();
+  const carry = spent
+    ? guide.carry.filter((c) => !c.steps.some((x) => x.event === "Heat Burst"))
+    : guide.carry;
   const [distance, setDistance] = useState(2);
   const selected = carry[distance];
   return (
@@ -343,9 +371,11 @@ function Conversion({
     steps.slice(0, n).reduce((sum, x) => sum + contacts(x), 0);
   const heat =
     burst >= 0
-      ? dash >= 0
-        ? "Burst → Dash"
-        : "Burst ready"
+      ? steps.some((x) => x.input === "H.2+3")
+        ? "Burst → Smash"
+        : dash >= 0
+          ? "Burst → Dash"
+          : "Burst ready"
       : dash >= 0 ||
           starter.group === "Heat" ||
           steps.some((x) => x.event === "Heat only" || x.input.startsWith("H."))
@@ -377,7 +407,7 @@ function Conversion({
                 onClick={() => choose(x.id)}
                 aria-label={x.name + " · " + x.opener.input}
               >
-                <Icon input={x.opener.input} small />
+                <StarterIcon starter={x} />
                 <span>{x.name}</span>
               </button>
             ))}
@@ -446,13 +476,16 @@ function Conversion({
                     : other.group === "Heat"
                       ? "Heat "
                       : ""}
-                  <Icon small input={other.opener.input} />
+                  <StarterIcon starter={other} />
                 </button>
               ))}
             </div>
           )}
           {route.carry ? (
-            <CarryPicker watch={watch} />
+            <CarryPicker
+              watch={watch}
+              spent={starter.group === "Heat" || burst >= 0 || dash >= 0}
+            />
           ) : (
             route.wall !== undefined &&
             !route.reset && (
@@ -673,11 +706,16 @@ function MoveList({ watch, choose }: { watch: Watch; choose: Choose }) {
       )
         return false;
       if (role === 1) return !!key;
+      if (roles[role] === "Charged") return m.command.includes("*");
+      if (roles[role] === "Crouch dash") return m.command.includes("f,n,");
+      if (roles[role] === "While rising") return m.command.startsWith("ws");
+      if (roles[role] === "GRF")
+        return m.command.includes("GRF.") || !!m.notes?.includes("Grants GRF");
       if (role >= 2 && role <= 4)
         return m.command.replace(/^H\./, "").startsWith(roles[role] + ".");
       if (role === 5)
         return (
-          /^(BOB|H)\./.test(m.command) || m.notes?.includes("Heat Engager")
+          /^(BOB|H|DVK)\./.test(m.command) || m.notes?.includes("Heat Engager")
         );
       if (role === 6) return !!m.hitLevel?.split(/,\s*/).includes("t");
       if (role === 7)

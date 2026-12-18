@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { clipCommand } from "../tekken/advanced-data";
 import { MoveNotation } from "../tekken/guide-ui";
 import {
   getOpponentSlug,
@@ -34,11 +35,12 @@ type Read = Omit<BryanRead, "reply" | "alternative"> & {
   alternative?: string;
 };
 export type DefenceKit = {
-  id: "bryan" | "roger" | "feng" | "lars";
+  id: "bryan" | "roger" | "feng" | "lars" | "fahkumram" | "kazuya";
   slug: string;
   player: string;
   punish: typeof punish;
   launch: Record<string, string>;
+  followUp?: Record<string, [starter: string, label: string]>;
   plans: Record<Fighter, Read[]>;
   whiff: [string, string];
   extra: Utility[];
@@ -139,7 +141,7 @@ function Clip({
       className={css.clip}
       aria-pressed={ctx.active === id}
       onClick={() =>
-        ctx.play(id, { label: text, search: videoInput(slug, own ? input.replace(/~B$/, "") : input) }, slug)
+        ctx.play(id, { label: text, search: videoInput(slug, own ? clipCommand(input) : input) }, slug)
       }
     >
       <Command input={input} />
@@ -156,6 +158,7 @@ function Answer({
   ctx: Context;
   breaker?: boolean;
 }) {
+  const followUp = ctx.kit.followUp?.[input];
   if (breaker)
     return (
       <span className={css.breaker}>
@@ -181,6 +184,11 @@ function Answer({
           onClick={() => ctx.choose(ctx.kit.launch[input])}
         >
           Combo →
+        </button>
+      )}
+      {followUp && (
+        <button className={css.link} onClick={() => ctx.choose(followUp[0])}>
+          {followUp[1]} →
         </button>
       )}
     </div>

@@ -16,7 +16,7 @@ const sections = [
     title: "Fahkumram",
     href: "/fahkumram",
     description:
-      "Learn Fahkumram in Tekken 8 with Garuda Force drills, Rama mixups, matchup reminders, and embedded move clips.",
+      "Route Fahkumram’s launches, time the delayed kick, build Garuda Force and turn a blocked charge into Rama pressure.",
   },
   {
     title: "Dragunov",
@@ -40,7 +40,7 @@ const sections = [
     title: "Kazuya",
     href: "/kazuya",
     description:
-      "Study Kazuya Mishima in Tekken 8 with wavedash drills, electric punish ladders, matchup reminders, and embedded move clips.",
+      "Pick an electric or Twin Pistons route, judge wall distance and run Kazuya’s wavedash mix after the knockdown.",
   },
   {
     title: "Alisa",

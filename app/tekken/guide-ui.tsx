@@ -95,6 +95,7 @@ const stanceLabels = new Set([
   "GF",
   "GP",
   "GRF",
+  "DVK",
   "H",
   "HRM",
   "HRS",
@@ -286,6 +287,10 @@ function renderCoreToken(
     return renderCoreToken(collapsed, accent, size, `${keyPrefix}-diag`);
   }
 
+  if (/^[1-4]\*$/.test(token)) {
+    return <>{renderCoreToken(token[0], accent, size, keyPrefix)}<span className="text-xs font-bold">Hold</span></>;
+  }
+
   if (token.includes("/")) {
     return token.split("/").map((part, index) => (
       <span key={`${keyPrefix}-slash-${index}`} className="inline-flex items-center gap-1">
@@ -323,8 +328,9 @@ function renderCoreToken(
     ));
   }
 
-  if (/^[A-Za-z]+\.[A-Za-z0-9+]+$/u.test(token)) {
-    const [stance, followup] = token.split(".");
+  if (/^[A-Za-z]+\.[A-Za-z0-9+.]+$/u.test(token)) {
+    const [stance, ...parts] = token.split(".");
+    const followup = parts.join(".");
     return (
       <span className="inline-flex items-center gap-1" key={`${keyPrefix}-stance-followup`}>
         {renderCoreToken(stance, accent, size, `${keyPrefix}-stance`)}

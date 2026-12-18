@@ -42,21 +42,29 @@ const examples = parseMoves(
     ["m", "-15~-13"],
   ].map(([hitLevel, block], i) => ({ command: String(i), hitLevel, block })),
 );
-for (const id of ["feng", "lars"] as const) {
+for (const id of ["feng", "lars", "fahkumram", "kazuya"] as const) {
   const feng = id === "feng";
   const kit = defence(id);
   const profile = CHARACTER_PROFILES[id];
-  const { starters, carry, walls, sources } = feng
-    ? await import("../app/feng/routes.ts")
-    : await import("../app/lars/routes.ts");
-  const { focus, positions, wake, throws, drills } = feng
-    ? await import("../app/feng/pressure.ts")
-    : await import("../app/lars/pressure.ts");
-  const moves: Guide["moves"] = feng
-    ? (await import("../app/feng/moves.json", { with: { type: "json" } }))
-        .default
-    : (await import("../app/lars/moves.json", { with: { type: "json" } }))
-        .default;
+  const {
+    starters,
+    carry,
+    walls,
+    sources,
+  }: Pick<Guide, "starters" | "carry" | "walls" | "sources"> = await import(
+    `../app/${id}/routes.ts`
+  );
+  const {
+    focus,
+    positions,
+    wake,
+    throws,
+    drills,
+  }: Pick<Guide, "focus" | "positions" | "wake" | "throws" | "drills"> =
+    await import(`../app/${id}/pressure.ts`);
+  const moves: Guide["moves"] = (
+    await import(`../app/${id}/moves.json`, { with: { type: "json" } })
+  ).default;
   const index = new Map(moves.map((m) => [m.command, m]));
   const ids = new Set(starters.map((s) => s.id));
   function check(command: string) {
@@ -64,9 +72,44 @@ for (const id of ["feng", "lars"] as const) {
       ["guard", "whiff", "parry", "df", "b", "d+1", "FC.d+1"].includes(command)
     )
       return;
+    if (id === "fahkumram" && ["2+3", "ws2,4~3,2"].includes(command)) return; // Universal Burst and rising slide extension have no individual clips.
     assert(
       index.has(clipCommand(command)),
       id + " has no record for " + command,
+    );
+  }
+  if (id === "kazuya" || id === "fahkumram") {
+    assert.equal(drills.length, 8);
+    const starter = starters[0];
+    const timed = starter.routes.find(
+      (r) => r.label === (id === "kazuya" ? "Burst to wall" : "Burst → Dash"),
+    )!;
+    const sequence = [starter.opener, ...timed.steps];
+    const at = sequence.findIndex((s) => s.event === "Heat Burst");
+    assert(at > 0);
+    assert.equal(
+      sequence
+        .slice(0, at)
+        .reduce(
+          (n, x) =>
+            n +
+            (x.count ??
+              x.input.split(",").filter((h) => /[1-4]/.test(h)).length),
+          0,
+        ),
+      id === "kazuya" ? 8 : 9,
+    );
+    assert.equal(
+      kit.punish({ ...examples[6], crouches: true })?.input,
+      id === "kazuya" ? "db+1,2" : "df+2,3",
+    );
+    assert.equal(
+      kit.plans.Dragunov.find((r) => r.move === "f,f,F+2")?.alternative,
+      "ws1,2",
+    );
+    assert.equal(
+      kit.plans.Jin.find((r) => r.move === "d+2")?.reply,
+      id === "kazuya" ? "ws1,2" : "ws2,4",
     );
   }
   assert.equal(moves.length, index.size);
@@ -118,7 +161,9 @@ for (const id of ["feng", "lars"] as const) {
   const first = starters[0];
   assert(
     sameRoutes(starters, first, first.routes[0]).some(
-      (x) => x.other.id === (feng ? "rising" : "blue"),
+      (x) =>
+        x.other.id ===
+        { feng: "rising", lars: "blue", kazuya: "wind", fahkumram: "lash" }[id],
     ),
   );
   assert.equal(walls.length, 8);
@@ -139,7 +184,11 @@ for (const id of ["feng", "lars"] as const) {
     assert(index.get(t.move)?.notes?.includes(t.break), t.move);
   for (const tier of [...profile.ladder, ...profile.crouchLadder]) {
     check(tier.move);
-    assert(index.get(tier.move)?.startup?.startsWith(tier.frames), tier.move);
+    if (id === "kazuya" && tier.move === "f,n,d,df:2") {
+      assert.equal(tier.frames, "i14");
+      assert.match(index.get(tier.move)?.notes ?? "", /Actual startup i14/);
+    } else
+      assert(index.get(tier.move)?.startup?.startsWith(tier.frames), tier.move);
     if (tier.launch) assert(kit.launch[tier.move]);
   }
   for (const [input, target] of Object.entries(kit.launch)) {
@@ -148,14 +197,37 @@ for (const id of ["feng", "lars"] as const) {
     const starter = starters.find((s) => s.id === target)!;
     assert.equal(starter.opener.input, input === "parry" ? "df" : input);
   }
+  for (const [input, [target]] of Object.entries(kit.followUp ?? {})) {
+    check(input);
+    assert.equal(
+      clipCommand(starters.find((s) => s.id === target)!.opener.input),
+      input,
+    );
+  }
+  if (id === "fahkumram") {
+    assert.equal(
+      kit.punish({ ...examples[8], crouches: true })?.input,
+      "ws1,2",
+    );
+    assert(
+      !starters
+        .find((s) => s.id === "highHeat")!
+        .routes.some((r) => r.steps.some((x) => x.event === "T!")),
+    );
+  }
   kit.whiff.forEach(check);
   kit.extra.forEach(([input]) => check(input));
   for (const name of TEKKEN_ROSTER) {
     assert(focus[getMatchupDataName(name)], name);
     assert(kit.plans[name].length >= 3, name);
     for (const read of kit.plans[name]) {
-      check(read.reply);
-      if (read.alternative) check(read.alternative);
+      if (read.action === "Break") {
+        for (const input of [read.reply, read.alternative])
+          if (input) assert(["1", "2", "1+2"].includes(input));
+      } else {
+        check(read.reply);
+        if (read.alternative) check(read.alternative);
+      }
       assert(
         !/Jet Upper|\bJet\b|Bryan’s|Rocket entry|rising knee/.test(
           read.change + read.timing,
@@ -166,37 +238,69 @@ for (const id of ["feng", "lars"] as const) {
   }
   assert.deepEqual(
     examples.map((m) => kit.punish(m)?.input),
-    feng
+    id === "fahkumram"
       ? [
           undefined,
-          "1,3",
-          "b+4,2",
-          "b+1+2",
-          "b+1+2",
-          "uf+4",
-          "df+3",
-          "ws4",
-          "ws1,3",
-          "ws1,3",
-          "ws3",
-          "FC.df+2",
-          "b+1+2",
-        ]
-      : [
-          undefined,
+          "1,4",
           "2,1",
-          "f+2,4",
-          "f+1+4",
-          "f,n,b+2,1",
-          "f+1+2",
-          "f+1+2",
+          "3,1",
+          "b+1",
+          "df+2,3",
+          "b,f+4",
           "ws4",
-          "ws2,1",
-          "ws2,1",
-          "ws1",
-          "ws1",
-          "f+1+4",
-        ],
+          "ws1,2",
+          "ws2,4",
+          "ws3",
+          "ws3",
+          "3,1",
+        ]
+      : id === "kazuya"
+        ? [
+            undefined,
+            "1,1,2",
+            "1+2",
+            "db+1,2",
+            "f,n,d,df:2",
+            "f,n,d,df:2",
+            "f,n,d,df:2",
+            "ws4,4",
+            "ws1,2",
+            "ws1,2",
+            "ws1,2",
+            "ws2",
+            "db+1,2",
+          ]
+        : feng
+          ? [
+              undefined,
+              "1,3",
+              "b+4,2",
+              "b+1+2",
+              "b+1+2",
+              "uf+4",
+              "df+3",
+              "ws4",
+              "ws1,3",
+              "ws1,3",
+              "ws3",
+              "FC.df+2",
+              "b+1+2",
+            ]
+          : [
+              undefined,
+              "2,1",
+              "f+2,4",
+              "f+1+4",
+              "f,n,b+2,1",
+              "f+1+2",
+              "f+1+2",
+              "ws4",
+              "ws2,1",
+              "ws2,1",
+              "ws1",
+              "ws1",
+              "f+1+4",
+            ],
   );
   const launch = findMoves(
     examples,
@@ -206,11 +310,11 @@ for (const id of ["feng", "lars"] as const) {
     kit.punish,
     Object.keys(kit.launch),
   );
-  assert.equal(launch.includes(examples[4]), !feng);
-  assert(!launch.includes(examples[9]));
+  assert.equal(launch.includes(examples[4]), id === "lars" || id === "kazuya");
+  assert.equal(launch.includes(examples[9]), id === "kazuya");
   assert.equal(
     kit.plans.Dragunov.find((p) => p.move === "b+4,2,1")?.reply,
-    feng ? "ws3" : "ws1",
+    id === "kazuya" ? "ws1,2" : id === "lars" ? "ws1" : "ws3",
   );
   console.log(
     id,

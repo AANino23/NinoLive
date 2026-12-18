@@ -123,7 +123,11 @@ export const drill = (
   pass: string,
 ) => ({ title, minutes: minutes + " min", moves, task, pass });
 export const clipCommand = (input: string) =>
-  input.replace(/~(DF|UF|D|F|B)$/, "");
+  input === "f,n,df:2"
+    ? "f,n,d,df:2"
+    : input === "CD.3"
+      ? "f,n,d,df+3"
+      : input.replace(/~(DF|UF|D|F|B)$/, "");
 export function sameRoutes(starters: Starter[], starter: Starter, r: Route) {
   return starters.flatMap((other) => {
     if (other === starter || r.opener) return [];
