@@ -7,7 +7,12 @@ import {
   getOkizemeDatabaseUrl,
 } from "../tekken/opponent-clips";
 import { CHARACTER_PROFILES } from "../tekken/punishment-data";
-import { plans, type Fighter, type Action, type Read } from "./defence-plans";
+import {
+  plans,
+  type Fighter,
+  type Action,
+  type Read as BryanRead,
+} from "./defence-plans";
 import {
   hits,
   levels,
@@ -24,6 +29,21 @@ import {
 } from "./defence";
 import css from "./punishment.module.css";
 
+type Read = Omit<BryanRead, "reply" | "alternative"> & {
+  reply: string;
+  alternative?: string;
+};
+export type DefenceKit = {
+  id: "bryan" | "roger";
+  slug: string;
+  player: string;
+  punish: typeof punish;
+  launch: Record<string, string>;
+  plans: Record<Fighter, Read[]>;
+  whiff: [string, string];
+  extra: Utility[];
+  source: string;
+};
 type Controls = {
   choose: (id: string) => void;
   play: (
@@ -34,6 +54,7 @@ type Controls = {
   active?: string;
 };
 type Context = Controls & {
+  kit: DefenceKit;
   slug: string;
   name: Fighter;
   moves: Move[];
@@ -41,6 +62,7 @@ type Context = Controls & {
   inspect?: (m: Move) => void;
 };
 type Props = Controls & {
+  kit?: DefenceKit;
   opponent: string;
   roster: string[];
   change: (name: string) => void;
@@ -59,7 +81,7 @@ const directions = {
   SWL: "Walk left",
   SWR: "Walk right",
 };
-const views = ["Match situations", "Find a move", "Bryan’s punishes", "Drill"];
+const firstView = "Match situations";
 const loaded = new Map<string, Move[]>();
 
 function groupLabel(m: Move) {
@@ -104,8 +126,8 @@ function Clip({
   own?: boolean;
   label?: string;
 }) {
-  const slug = own ? "bryan" : ctx.slug;
-  const text = label ?? (own ? "Bryan" : ctx.name) + " · " + input;
+  const slug = own ? ctx.kit.slug : ctx.slug;
+  const text = label ?? (own ? ctx.kit.player : ctx.name) + " · " + input;
   const id = "defence-" + slug + "-" + input;
   // Generic crouch jabs are not listed as standalone character clips.
   if (own && ["d+1", "FC.d+1"].includes(input))
@@ -153,8 +175,11 @@ function Answer({
       ) : (
         <Clip input={input} own ctx={ctx} />
       )}
-      {launch[input] && (
-        <button className={css.link} onClick={() => ctx.choose(launch[input])}>
+      {ctx.kit.launch[input] && (
+        <button
+          className={css.link}
+          onClick={() => ctx.choose(ctx.kit.launch[input])}
+        >
           Combo →
         </button>
       )}
@@ -238,7 +263,9 @@ function Choice({
               <Response action={read.action} ctx={ctx} />
             </div>
             <div>
-              <small>{read.action === "Break" ? "Throw break" : "Bryan"}</small>
+              <small>
+                {read.action === "Break" ? "Throw break" : ctx.kit.player}
+              </small>
               <Answer
                 input={read.reply}
                 ctx={ctx}
@@ -254,9 +281,9 @@ function Choice({
           {read.reply === "whiff" && (
             <div className={css.follow}>
               <span>Close standing whiff</span>
-              <Answer input="f,n,b+2" ctx={ctx} />
+              <Answer input={ctx.kit.whiff[0]} ctx={ctx} />
               <span>Long recovery</span>
-              <Answer input="f+4,1" ctx={ctx} />
+              <Answer input={ctx.kit.whiff[1]} ctx={ctx} />
             </div>
           )}
           <div className={css.mix}>
@@ -448,12 +475,23 @@ const extra: Utility[] = [
     "Start the sway as they miss, then confirm the second hit. Allow time for the motion.",
   ],
 ];
+const bryanKit: DefenceKit = {
+  id: "bryan",
+  slug: "bryan",
+  player: "Bryan",
+  punish,
+  launch,
+  plans,
+  whiff: ["f,n,b+2", "f+4,1"],
+  extra,
+  source: "https://tekkendocs.com/bryan/meta",
+};
 function Tools({ ctx }: { ctx: Context }) {
   const [mode, setMode] = useState("Standing");
-  const source = CHARACTER_PROFILES.bryan;
+  const source = CHARACTER_PROFILES[ctx.kit.id];
   const rows: Utility[] =
     mode === "Situational"
-      ? extra
+      ? ctx.kit.extra
       : (mode === "Standing" ? source.ladder : source.crouchLadder).map((x) => [
           x.move,
           x.frames,
@@ -461,7 +499,7 @@ function Tools({ ctx }: { ctx: Context }) {
         ]);
   if (mode === "From crouch")
     rows.unshift([
-      "FC.d+1",
+      ctx.kit.id === "roger" ? "hFC.1" : "FC.d+1",
       "i10",
       "Take a crouching jab on the smallest low-block window.",
     ]);
@@ -471,7 +509,7 @@ function Tools({ ctx }: { ctx: Context }) {
         items={["Standing", "From crouch", "Situational"]}
         value={mode}
         set={setMode}
-        label="Bryan punish type"
+        label={ctx.kit.player + " punish type"}
       />
       <div className={css.tools}>
         {rows.map(([input, window, note]) => (
@@ -514,7 +552,7 @@ function Gap({ m }: { m: Move }) {
             After block {gap.after} · i{gap.startup} interrupt
           </strong>{" "}
           {gap.startup < 10 ? (
-            "Too tight for Bryan’s jab. Guard the extension."
+            "Too tight for an i10 jab. Guard the extension."
           ) : (
             <>
               Test{" "}
@@ -541,8 +579,8 @@ function Detail({
   open: (m: Move) => void;
 }) {
   const list = branches(m, ctx.moves);
-  const plan = plans[ctx.name].find((r) => lookup(ctx, r.move) === m);
-  const ans = punish(m);
+  const plan = ctx.kit.plans[ctx.name].find((r) => lookup(ctx, r.move) === m);
+  const ans = ctx.kit.punish(m);
   const seq = hits(m.hitLevel);
   const danger =
     m.pushback ||
@@ -700,7 +738,14 @@ function Finder({
   const [filter, setFilter] = useState<Filter>("All");
   const [selected, select] = useState<Move | undefined>(initial);
   const [page, setPage] = useState(0);
-  const results = findMoves(ctx.moves, search, filter, pattern);
+  const results = findMoves(
+    ctx.moves,
+    search,
+    filter,
+    pattern,
+    ctx.kit.punish,
+    Object.keys(ctx.kit.launch),
+  );
   const rows = results.slice(page * 8, page * 8 + 8);
   const current = selected ?? rows[0];
   function reset() {
@@ -725,8 +770,8 @@ function Finder({
     return (
       <div role="status">
         <p>
-          Move data is unavailable. The matchup situations and Bryan’s punishes
-          still work.
+          Move data is unavailable. The matchup situations and {ctx.kit.player}
+          ’s punishes still work.
         </p>
         <button className={css.link} onClick={retry}>
           Retry move list
@@ -884,7 +929,13 @@ function Board({
 }) {
   const [initial, setInitial] = useState<Move>();
   const [selected, setSelected] = useState(0);
-  const reads = plans[ctx.name];
+  const reads = ctx.kit.plans[ctx.name];
+  const views = [
+    firstView,
+    "Find a move",
+    ctx.kit.player + "’s punishes",
+    "Drill",
+  ];
   return (
     <>
       <Menu
@@ -976,18 +1027,15 @@ function References({ ctx }: { ctx: Context }) {
       >
         Okizeme move data ↗
       </a>
-      <a
-        target="_blank"
-        rel="noreferrer"
-        href="https://tekkendocs.com/bryan/meta"
-      >
-        Bryan punishers ↗
+      <a target="_blank" rel="noreferrer" href={ctx.kit.source}>
+        {ctx.kit.player} punishers ↗
       </a>
     </div>
   );
 }
 
 export function Punishment({
+  kit = bryanKit,
   opponent,
   roster,
   change,
@@ -997,7 +1045,7 @@ export function Punishment({
 }: Props) {
   const slug = getOpponentSlug(opponent)!;
   const name = opponent.replace(/ \(mirror\)$/, "") as Fighter;
-  const [view, setView] = useState(views[0]);
+  const [view, setView] = useState(firstView);
   const [p2, setP2] = useState(false);
   const [data, setData] = useState<{
     key: string;
@@ -1029,6 +1077,7 @@ export function Punishment({
   const current = data?.key === slug ? data : undefined;
   const ctx: Context = {
     ...controls,
+    kit,
     slug,
     name,
     moves: current?.moves ?? loaded.get(slug) ?? [],
@@ -1040,7 +1089,7 @@ export function Punishment({
         <div>
           <small>Punishment / {roster.length} opponents</small>
           <div className={css.wrap}>
-            <h2>Bryan vs</h2>
+            <h2>{kit.player} vs</h2>
             <select
               aria-label="Opponent"
               value={opponent}
@@ -1053,9 +1102,9 @@ export function Punishment({
           </div>
         </div>
         <div className={css.side}>
-          <small>Bryan’s screen side</small>
+          <small>{kit.player}’s screen side</small>
           <Menu
-            label="Bryan’s screen side"
+            label={kit.player + "’s screen side"}
             items={["Left · P1", "Right · P2"]}
             value={p2 ? "Right · P2" : "Left · P1"}
             set={(side) => setP2(side === "Right · P2")}
@@ -1075,9 +1124,9 @@ export function Punishment({
         clear={clear}
       />
       <p className={css.fine}>
-        Step directions are Bryan’s own left and right. Switching sides flips
-        the movement arrows. Move commands use standard P1 notation. Test timing
-        against delayed attacks, stance cancels and wall angles.
+        Step directions are {kit.player}’s own left and right. Switching sides
+        flips the movement arrows. Move commands use standard P1 notation. Test
+        timing against delayed attacks, stance cancels and wall angles.
       </p>
       <div className={css.row}>
         <button className={css.link} onClick={profile}>

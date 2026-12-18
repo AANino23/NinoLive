@@ -1,109 +1,983 @@
 "use client";
-
-import { useMemo, useState, type ReactNode } from "react";
-import { GuideClipSection, type GuideActiveClip } from "../tekken/guide-clip-layout";
-import { MoveNotation, NotationLegend } from "../tekken/guide-ui";
-import { MatchupPunishmentSection } from "../tekken/matchup-punishment";
-import { MatchupBeatAdviceSection, MatchupOpponentProfileSection } from "../tekken/matchup-opponent-sections";
+import { useState } from "react";
+import {
+  GuideClipSection,
+  type GuideActiveClip,
+} from "../tekken/guide-clip-layout";
+import { MoveNotation } from "../tekken/guide-ui";
 import { getMatchupNames, getMatchupDataName } from "../tekken/matchup-roster";
-import { getOpponentProfile } from "../tekken/opponent-profiles";
 import { getOkizemeDatabaseUrl } from "../tekken/opponent-clips";
-import { ROGER_CHECKED, ROGER_SOURCES, ROGER_TOOLS, ROGER_MOVES, ROGER_STANCES, ROGER_COMBOS, ROGER_THROWS, ROGER_HEAT, ROGER_DRILLS, ROGER_MATCHUP_FOCUS, rogerMove } from "./roger-data";
+import { MatchupOpponentProfileSection } from "../tekken/matchup-opponent-sections";
+import { Punishment } from "../bryan/punishment";
+import { rogerKit } from "./defence";
+import { positions, wake, type Choice } from "./pressure";
+import {
+  sources,
+  walls,
+  carry,
+  groups,
+  starters,
+  related,
+  type Route,
+  type Step,
+  type Starter,
+} from "./routes";
+import {
+  ROGER_MOVES,
+  ROGER_TOOLS,
+  ROGER_SOURCES,
+  ROGER_THROWS,
+  ROGER_MATCHUP_FOCUS,
+  ROGER_CHECKED,
+  ROGER_DRILLS,
+  rogerMove,
+} from "./roger-data";
+import ui from "../bryan/bryan.module.css";
+import css from "./roger.module.css";
 
-const OKIZEME_CHARACTER = "roger-jr";
-const matchupNames = getMatchupNames("roger");
-const tabs = ["Start here", "Key moves", "Stances", "Punishment", "Combos", "Heat & throws", "Matchups", "Practice"];
-const panel = "rounded-2xl border border-slate-200 bg-white/85 p-4 sm:p-6";
-const input = "w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-base text-slate-900";
+const roster = getMatchupNames("roger");
+const tabs = [
+  "Combos",
+  "Wall & oki",
+  "Pressure",
+  "Punishment",
+  "Matchups",
+  "Moves",
+  "Practice",
+] as const;
+type Tab = (typeof tabs)[number];
+type Choose = (id: string, index?: number) => void;
+type Watch = (command: string) => void;
+const commands = new Set(ROGER_MOVES.map((m) => m.command));
+const display = (input: string) => input.replace(/^hFC\./, "FC.");
+function Icon({ input, small = false }: { input: string; small?: boolean }) {
+  return (
+    <span className={ui.input} role="img" aria-label={input} title={input}>
+      <span aria-hidden>
+        <MoveNotation
+          notation={display(input)}
+          size={small ? "sm" : "md"}
+          accent="amber"
+        />
+      </span>
+    </span>
+  );
+}
+function Clip({ input, watch }: { input: string; watch: Watch }) {
+  const search = input.replace(/~F$/, "");
+  if (!commands.has(search)) return <Icon input={input} />;
+  return (
+    <button
+      className={css.clip}
+      onClick={() => watch(search)}
+      aria-label={"Watch Roger · " + input}
+    >
+      <Icon input={input} />
+      <span aria-hidden>▶</span>
+    </button>
+  );
+}
+function Options({
+  label,
+  names,
+  active,
+  choose,
+}: {
+  label: string;
+  names: readonly string[];
+  active: number;
+  choose: (index: number) => void;
+}) {
+  return (
+    <div className={ui.options} role="group" aria-label={label}>
+      {names.map((n, i) => (
+        <button key={n} aria-pressed={i === active} onClick={() => choose(i)}>
+          {n}
+        </button>
+      ))}
+    </div>
+  );
+}
+function contacts(step: Step) {
+  return (
+    step.count ?? step.input.split(",").filter((x) => /[1-4]/.test(x)).length
+  );
+}
+function Trail({
+  steps,
+  numbered = false,
+  watch,
+}: {
+  steps: Step[];
+  numbered?: boolean;
+  watch: Watch;
+}) {
+  return (
+    <ol className={ui.trail} aria-label="Input sequence">
+      {steps.map((step, i) => {
+        const count = contacts(step);
+        const end = steps.slice(0, i + 1).reduce((a, b) => a + contacts(b), 0);
+        const number = count > 1 ? end - count + 1 + "–" + end : end;
+        return (
+          <li
+            key={i}
+            className={ui.step}
+            data-kind={step.event?.startsWith("Heat") ? "heat" : step.event}
+          >
+            <div className={ui.cue}>
+              {numbered && count > 0 && <b>{number}</b>}
+              {step.cue}
+            </div>
+            <Clip input={step.input} watch={watch} />
+            {step.event && (
+              <div className={ui.tags}>
+                <span>
+                  {step.event === "T!"
+                    ? "T! Tornado"
+                    : step.event === "W!"
+                      ? "W! Splat"
+                      : step.event}
+                </span>
+              </div>
+            )}
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+function Evidence({ route, steps }: { route: Route; steps: Step[] }) {
+  const [open, setOpen] = useState(false);
+  const url =
+    typeof route.ref === "number"
+      ? "https://tekken8combo.kagewebsite.com/combo/" + route.ref
+      : sources[route.ref];
+  return (
+    <div className={ui.demo}>
+      <div className={ui.row}>
+        {route.video && (
+          <button
+            type="button"
+            aria-expanded={open}
+            onClick={() => setOpen(!open)}
+          >
+            {open ? "Close video" : "▶ Watch timing"}
+          </button>
+        )}
+        <a href={url} target="_blank" rel="noreferrer">
+          {typeof route.ref === "number"
+            ? "Route #" + route.ref
+            : "Route reference"}{" "}
+          ↗
+        </a>
+        <details className={ui.notation}>
+          <summary>Notation</summary>
+          <code>
+            {steps
+              .map((x) => [x.cue, x.input, x.event].filter(Boolean).join(" "))
+              .join(" → ")}
+          </code>
+        </details>
+      </div>
+      {open && route.video && (
+        <>
+          <iframe
+            className={ui.video}
+            title={"Timing · " + route.label}
+            allow="autoplay; encrypted-media; picture-in-picture"
+            allowFullScreen
+            referrerPolicy="strict-origin-when-cross-origin"
+            src={
+              "https://www.youtube-nocookie.com/embed/" +
+              route.video +
+              "?autoplay=1&playsinline=1&rel=0"
+            }
+          />
+          <a
+            href={"https://www.youtube.com/watch?v=" + route.video}
+            target="_blank"
+            rel="noreferrer"
+          >
+            Newkyu · open timing example on YouTube ↗
+          </a>
+        </>
+      )}
+    </div>
+  );
+}
+function WallResult({ index, watch }: { index: number; watch: Watch }) {
+  const r = walls[index];
+  return (
+    <div>
+      <h3>{r.label}</h3>
+      <Trail steps={r.steps} watch={watch} />
+      <p>{r.why}</p>
+      <Evidence key={index} route={r} steps={r.steps} />
+    </div>
+  );
+}
+function CarryPicker({ watch }: { watch: Watch }) {
+  const [distance, setDistance] = useState(2);
+  const selected = carry[distance];
+  return (
+    <div className={ui.guide}>
+      <div className={ui.kicker}>Wall distance after the flip</div>
+      <div
+        className={ui.distance}
+        role="group"
+        aria-label="Remaining wall distance"
+      >
+        {carry.map((c, i) => (
+          <button
+            key={c.name}
+            aria-pressed={i === distance}
+            onClick={() => setDistance(i)}
+          >
+            <svg viewBox="0 0 108 44" aria-hidden>
+              <path
+                d="M3 38H102V6"
+                stroke="currentColor"
+                strokeWidth="2"
+                fill="none"
+                opacity=".7"
+              />
+              <path
+                d="M96 6v32"
+                stroke="#e39a31"
+                strokeWidth="6"
+                strokeDasharray="4 2"
+              />
+              <circle
+                cx={84 - i * 18}
+                cy="20"
+                r="7"
+                fill={i === 4 ? "#17b4b1" : "#df7824"}
+              />
+              {i > 0 && (
+                <path
+                  d={"M" + (94 - i * 18) + " 20H88m-4 -4 4 4-4 4"}
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  fill="none"
+                />
+              )}
+            </svg>
+            {c.name}
+            <small>{c.tip}</small>
+          </button>
+        ))}
+      </div>
+      <div aria-live="polite">
+        {selected.steps.length > 0 && (
+          <Trail watch={watch} steps={selected.steps} />
+        )}
+        <p>{selected.why}</p>
+      </div>
+      <details className={ui.details} key={distance}>
+        <summary>Show the finish on a clean splat</summary>
+        <WallResult watch={watch} index={selected.wall} />
+      </details>
+    </div>
+  );
+}
+function Conversion({
+  starter,
+  index,
+  choose,
+  watch,
+  wall,
+}: {
+  starter: Starter;
+  index: number;
+  choose: Choose;
+  watch: Watch;
+  wall: (i: number) => void;
+}) {
+  const route = starter.routes[index];
+  const steps = [starter.opener, ...route.steps];
+  const shared = related(starter, route);
+  const burst = steps.findIndex((x) => x.event === "Heat Burst");
+  const dash = steps.findIndex((x) => x.event === "Heat Dash");
+  const spin = steps.findIndex((x) => x.event === "T!");
+  const through = (n: number) =>
+    steps.slice(0, n).reduce((sum, x) => sum + contacts(x), 0);
+  const heat =
+    burst >= 0
+      ? dash >= 0
+        ? "Burst → Dash"
+        : "Burst ready"
+      : starter.group === "Heat" ||
+          steps.some((x) => x.event === "Heat only" || x.input.startsWith("H."))
+        ? "Start in Heat"
+        : route.label === "Engage Heat"
+          ? "Engager ready"
+          : route.label === "Rage Art"
+            ? "Rage required"
+            : "No Heat needed";
+  return (
+    <div className={ui.layout}>
+      <aside className={ui.picker}>
+        <div className={ui.kicker}>01 / Starter</div>
+        <Options
+          label="Hit type"
+          names={groups}
+          active={groups.indexOf(starter.group)}
+          choose={(i) =>
+            choose(starters.find((x) => x.group === groups[i])!.id)
+          }
+        />
+        <div className={ui.list} role="group" aria-label="Starter">
+          {starters
+            .filter((x) => x.group === starter.group)
+            .map((x) => (
+              <button
+                key={x.id}
+                aria-pressed={x === starter}
+                onClick={() => choose(x.id)}
+                aria-label={x.name + " · " + x.opener.input}
+              >
+                <Icon input={x.opener.input} small />
+                <span>{x.name}</span>
+              </button>
+            ))}
+        </div>
+        <div className={ui.shortcuts}>
+          <div className={ui.kicker}>Quick routes</div>
+          <button onClick={() => choose("tail", 2)}>
+            Tail Launcher <span>105 · Burst to wall →</span>
+          </button>
+          <button onClick={() => choose("chdf")}>
+            CH df+2 <span>Double Rocket →</span>
+          </button>
+          <button onClick={() => choose("parry", 1)}>
+            Low parry <span>Spend Burst →</span>
+          </button>
+        </div>
+      </aside>
+      <section className={ui.panel} id="roger-route">
+        <div className={ui.kicker}>02 / Conversion</div>
+        <div className={ui.title} aria-live="polite">
+          <h2>
+            {starter.group === "Counter hit" && <em>CH </em>}
+            {starter.name}
+          </h2>
+          <span>{starter.read}</span>
+        </div>
+        {starter.routes.length > 1 && (
+          <Options
+            label="Combo route"
+            names={starter.routes.map((x) => x.label)}
+            active={index}
+            choose={(i) => choose(starter.id, i)}
+          />
+        )}
+        <div key={starter.id + ":" + index} className={ui.sequence}>
+          <div className={ui.meta}>
+            <b>{heat}</b>
+            {spin >= 0 && (
+              <b>
+                {spin === 0
+                  ? "T! spent on entry"
+                  : route.numbered
+                    ? "T! on hit " + through(spin + 1)
+                    : "T! · " + steps[spin].cue}
+              </b>
+            )}
+            {burst !== -1 && (
+              <b>
+                {route.numbered
+                  ? "Burst after " + through(burst) + " hits"
+                  : "Burst after " + steps[burst - 1].input}
+              </b>
+            )}
+            {route.damage && (
+              <b>
+                {route.damage} dmg <small>· listed</small>
+              </b>
+            )}
+          </div>
+          <Trail watch={watch} steps={steps} numbered={route.numbered} />
+          <p className={ui.advice}>{route.why}</p>
+          <Evidence route={route} steps={steps} />
+          {shared.length > 0 && (
+            <div className={ui.shared}>
+              <div className={ui.kicker}>Same inputs after</div>
+              {shared.map(({ other, index: i }) => (
+                <button key={other.id} onClick={() => choose(other.id, i)}>
+                  {other.group === "Counter hit"
+                    ? "CH "
+                    : other.group === "Heat"
+                      ? "Heat "
+                      : ""}
+                  <Icon small input={other.opener.input} />
+                </button>
+              ))}
+            </div>
+          )}
+          {route.carry ? (
+            <CarryPicker watch={watch} />
+          ) : (
+            route.wall !== undefined &&
+            route.wall !== 6 && (
+              <div className={ui.next}>
+                <div className={ui.kicker}>If the ender splats</div>
+                <WallResult watch={watch} index={route.wall} />
+              </div>
+            )
+          )}
+          {route.wall === 6 && (
+            <div className={ui.next}>
+              <div className={ui.kicker}>Read the wake-up</div>
+              <Responses
+                rows={wake["Rocket reset"]}
+                watch={watch}
+                choose={choose}
+              />
+            </div>
+          )}
+          <button className={ui.link} onClick={() => wall(route.wall ?? 0)}>
+            Wall decisions & wake-up reads →
+          </button>
+          <details className={ui.details}>
+            <summary>Input key & damage notes</summary>
+            <div className={ui.inline}>
+              <Icon input="f" /> Tap <Icon input="F" /> Hold <Icon input="n" />{" "}
+              Neutral <Icon input="2+3" /> Burst
+            </div>
+            <p>
+              ROC is Rocket, AST is Astronauts and BOB is Bobbin Dance. The
+              numbers above the main routes count contacts. A dash in the label
+              is movement before the shown input. Select ▶ for the individual
+              move.
+            </p>
+            <p>
+              Listed damage comes from the linked route. Axis, opponent size,
+              stage and scaling can change it. Use the wall sketches to judge
+              distance visually. They are not measured stage units.
+            </p>
+          </details>
+        </div>
+      </section>
+    </div>
+  );
+}
+function Responses({
+  rows,
+  watch,
+  choose,
+}: {
+  rows: Choice[];
+  watch: Watch;
+  choose: Choose;
+}) {
+  return (
+    <div className={css.responses}>
+      {rows.map(([read, input, note, id]) => (
+        <article key={read} className={css.answer}>
+          <div>
+            <b>{read}</b>
+            <div className={ui.inline}>
+              <Clip watch={watch} input={input} />
+              {id && (
+                <button className={ui.link} onClick={() => choose(id)}>
+                  Combo →
+                </button>
+              )}
+            </div>
+          </div>
+          <p>{note}</p>
+        </article>
+      ))}
+    </div>
+  );
+}
+function Wall({
+  start,
+  watch,
+  choose,
+}: {
+  start: number;
+  watch: Watch;
+  choose: Choose;
+}) {
+  const [selected, set] = useState(start);
+  const [oki, pick] = useState(start === 6 ? 0 : 1);
+  return (
+    <div className={ui.columns}>
+      <section className={ui.panel}>
+        <div className={ui.kicker}>01 / Wall contact</div>
+        <h2>How did they splat?</h2>
+        <Options
+          label="Wall situation"
+          names={walls.map((x) => x.label)}
+          active={selected}
+          choose={(i) => {
+            set(i);
+            pick(i === 6 ? 0 : 1);
+          }}
+        />
+        <WallResult watch={watch} index={selected} />
+        <details className={ui.details}>
+          <summary>Change carry before the wall</summary>
+          <CarryPicker watch={watch} />
+        </details>
+      </section>
+      <section className={ui.panel}>
+        <div className={ui.kicker}>02 / Wake-up</div>
+        <h2>Read their recovery</h2>
+        <Options
+          label="Knockdown"
+          names={Object.keys(wake)}
+          active={oki}
+          choose={pick}
+        />
+        <Responses
+          rows={Object.values(wake)[oki]}
+          watch={watch}
+          choose={choose}
+        />
+        <p>
+          These are reads. Record both tech directions, a delayed rise and a
+          spring kick from the same knockdown before relying on the timing.
+        </p>
+      </section>
+    </div>
+  );
+}
+function Pressure({ watch, choose }: { watch: Watch; choose: Choose }) {
+  const [selected, set] = useState(0);
+  const p = positions[selected];
+  const [type, change] = useState(0);
+  const throws = ROGER_THROWS.filter((x) =>
+    [["1"], ["2"], ["1+2"], ["Unbreakable"], ["1 or 2"]][type].includes(
+      x.break,
+    ),
+  );
+  return (
+    <div className={ui.layout}>
+      <aside className={ui.picker}>
+        <div className={ui.kicker}>01 / Position</div>
+        <div className={css.modes}>
+          {positions.map((x, i) => (
+            <button
+              aria-pressed={i === selected}
+              key={x.name}
+              onClick={() => set(i)}
+            >
+              {x.name}
+            </button>
+          ))}
+        </div>
+      </aside>
+      <section className={ui.panel}>
+        <div className={ui.kicker}>02 / {p.state}</div>
+        <h2>{p.name}</h2>
+        <div className={ui.inline}>
+          {p.entries.map((x) => (
+            <Clip input={x} watch={watch} key={x} />
+          ))}
+        </div>
+        <p>{p.rule}</p>
+        <Responses rows={p.choices} choose={choose} watch={watch} />
+        <div className={ui.next}>
+          <div className={ui.kicker}>03 / Throw game</div>
+          <h3>Which break are they covering?</h3>
+          <Options
+            label="Throw break"
+            names={[
+              "1 break",
+              "2 break",
+              "1+2 break",
+              "Unbreakable",
+              "Generic",
+            ]}
+            active={type}
+            choose={change}
+          />
+          <Responses
+            rows={throws.map((t) => [
+              rogerMove(t.move).name || t.move,
+              t.move,
+              t.use,
+              t.move === "f+2+3"
+                ? "throw"
+                : t.move === "1+3"
+                  ? "throw1"
+                  : undefined,
+            ])}
+            watch={watch}
+            choose={choose}
+          />
+        </div>
+      </section>
+    </div>
+  );
+}
+
+function MoveList({ watch, choose }: { watch: Watch; choose: Choose }) {
+  const [query, search] = useState("");
+  const [role, pick] = useState(0);
+  const roles = [
+    "All moves",
+    "Key moves",
+    "ROC",
+    "AST",
+    "BOB",
+    "Heat",
+    "Throws",
+    "Launchers",
+  ];
+  const clean = (s: string) => s.toLowerCase().replace(/[ .,\+]/g, "");
+  const results = ROGER_MOVES.filter((m) => {
+    const key = ROGER_TOOLS.find((t) => t.move === m.command);
+    if (
+      !clean(
+        [m.command, m.name, m.notes, m.startup, m.block, key?.role].join(" "),
+      ).includes(clean(query))
+    )
+      return false;
+    if (role === 1) return !!key;
+    if (role >= 2 && role <= 4) return m.command.startsWith(roles[role] + ".");
+    if (role === 5)
+      return /^(BOB|H)\./.test(m.command) || m.notes?.includes("Heat Engager");
+    if (role === 6) return m.hitLevel === "t";
+    if (role === 7) return starters.some((x) => x.opener.input === m.command);
+    return true;
+  }).sort(
+    (a, b) =>
+      Number(clean(b.command) === clean(query)) -
+      Number(clean(a.command) === clean(query)),
+  );
+  return (
+    <section className={ui.panel}>
+      <div className={ui.kicker}>Reference / {results.length} moves</div>
+      <div className={ui.row}>
+        <h2>Roger’s movelist</h2>
+        <input
+          className={css.search}
+          type="search"
+          aria-label="Search Roger’s moves"
+          value={query}
+          onChange={(e) => search(e.target.value)}
+          placeholder="Command, name, role or frames"
+        />
+      </div>
+      <Options label="Move type" names={roles} active={role} choose={pick} />
+      {results.length === 0 && (
+        <p>Clear the search or choose another move type.</p>
+      )}
+      <div className={css.catalogue}>
+        {results.map((m) => {
+          const tip = ROGER_TOOLS.find((t) => t.move === m.command);
+          const route = starters.find((x) => x.opener.input === m.command);
+          return (
+            <article key={m.command}>
+              <div className={ui.row}>
+                <b>{m.name || m.command}</b>
+                <code>{m.command}</code>
+              </div>
+              <div className={ui.inline}>
+                {m.hitLevel && /\d/.test(m.command) ? (
+                  <Clip input={m.command} watch={watch} />
+                ) : (
+                  <Icon input={m.command} />
+                )}
+                {route && (
+                  <button className={ui.link} onClick={() => choose(route.id)}>
+                    {route.group === "Counter hit" ? "CH combo" : "Combo"} →
+                  </button>
+                )}
+              </div>
+              <dl className={css.stats}>
+                {[
+                  ["Startup", m.startup?.replace(/,\s*$/, "")],
+                  ["Block", m.hitLevel === "t" ? "Grab" : m.block],
+                  ["Hit", m.hit],
+                  ["CH", m.counter],
+                ].map(([k, v]) => (
+                  <div key={k}>
+                    <dt>{k}</dt>
+                    <dd>{v || "—"}</dd>
+                  </div>
+                ))}
+              </dl>
+              {tip && <p>{tip.use}</p>}
+              {(tip || m.notes || m.hitLevel) && (
+                <details className={ui.notation}>
+                  <summary>{m.hitLevel || "Details"} · properties</summary>
+                  <p>{tip?.risk}</p>
+                  {m.notes && <p>{m.notes}</p>}
+                </details>
+              )}
+            </article>
+          );
+        })}
+      </div>
+      <p>
+        Reference snapshot from {ROGER_CHECKED}.{" "}
+        <a
+          className={ui.link}
+          href={sources.frames}
+          target="_blank"
+          rel="noreferrer"
+        >
+          Current frame data ↗
+        </a>
+      </p>
+    </section>
+  );
+}
 const noteKey = "ninolive.roger.practice-note.v1";
-function Section({title,children}:{title:string;children:ReactNode}) {return <section className="space-y-4"><h2 className="text-2xl font-semibold tracking-tight text-slate-950">{title}</h2>{children}</section>;}
-function Card({title,children}:{title:string;children:ReactNode}) {return <article className={panel}><h3 className="text-lg font-semibold text-slate-950">{title}</h3><div className="mt-3 space-y-3 text-base leading-7 text-slate-600">{children}</div></article>;}
-
-  function Play({move,onPlay}:{move:string;onPlay:(key:string,clip:{label:string;search:string})=>void}) {return <button type="button" onClick={()=>onPlay(`roger-${move}`,{label:move,search:move})} aria-label={`Watch ${move}`} className="inline-flex max-w-full flex-wrap items-center gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-left text-slate-950 hover:border-amber-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600"><MoveNotation notation={move} accent="amber" size="md"/><span className="text-sm text-amber-800">Watch</span></button>;}
-  function Facts({move}:{move:string}) {
-    const row=rogerMove(move);
-    return <dl className="mt-3 grid grid-cols-3 gap-2 text-sm"><div><dt className="text-slate-500">Startup</dt><dd className="mt-1 font-medium text-slate-800">{row.startup?.replace(/,\s*$/u,"")||"Not listed"}</dd></div><div><dt className="text-slate-500">On block</dt><dd className="mt-1 font-medium text-slate-800">{row.block||"Not listed"}</dd></div><div><dt className="text-slate-500">Hit level</dt><dd className="mt-1 font-medium text-slate-800">{row.hitLevel||"Not listed"}</dd></div></dl>;
+function Practice({ watch }: { watch: Watch }) {
+  const [completed, tick] = useState<string[]>([]);
+  const [note, edit] = useState("");
+  const [status, say] = useState("");
+  const [selected, set] = useState(0);
+  const drill = ROGER_DRILLS[selected];
+  function save(load: boolean) {
+    try {
+      if (load) {
+        const stored = localStorage.getItem(noteKey);
+        if (stored === null) {
+          say("No saved note on this browser.");
+          return;
+        }
+        edit(stored);
+        say("Saved note loaded.");
+      } else {
+        localStorage.setItem(noteKey, note);
+        say("Saved on this browser.");
+      }
+    } catch {
+      say("Local storage is unavailable. Copy your note before closing.");
+    }
   }
-
+  return (
+    <div className={ui.layout}>
+      <aside className={ui.picker}>
+        <div className={ui.kicker}>
+          {completed.length} / {ROGER_DRILLS.length} complete
+        </div>
+        <div className={css.modes}>
+          {ROGER_DRILLS.map((x, i) => (
+            <button
+              key={x.title}
+              aria-pressed={i === selected}
+              onClick={() => set(i)}
+            >
+              {completed.includes(x.title) ? "✓ " : ""}
+              {x.title}
+            </button>
+          ))}
+        </div>
+      </aside>
+      <section className={ui.panel}>
+        <div className={ui.kicker}>Practice / {drill.minutes}</div>
+        <h2>{drill.title}</h2>
+        <p>{drill.task}</p>
+        <div className={ui.inline}>
+          {drill.moves.map((m) => (
+            <Clip input={m} watch={watch} key={m} />
+          ))}
+        </div>
+        <p>
+          <b>Target</b> · {drill.pass}
+        </p>
+        <label className={ui.inline}>
+          <input
+            type="checkbox"
+            checked={completed.includes(drill.title)}
+            onChange={(e) =>
+              tick(
+                e.target.checked
+                  ? [...completed, drill.title]
+                  : completed.filter((t) => t !== drill.title),
+              )
+            }
+          />
+          Completed this session
+        </label>
+        <div className={ui.next}>
+          <h3>Next-session note</h3>
+          <textarea
+            rows={5}
+            className={css.search}
+            aria-label="Next-session note"
+            value={note}
+            onChange={(e) => {
+              edit(e.target.value);
+              say("");
+            }}
+            placeholder="Which recording caught you? What will you change?"
+          />
+          <div className={ui.actions}>
+            <button onClick={() => save(false)}>Save note</button>
+            <button onClick={() => save(true)}>Load saved note</button>
+            <span role="status">{status}</span>
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+}
 export function RogerGuide() {
-  const [tab,setTab]=useState("Start here");
-  const [activeClip,setActiveClip]=useState<GuideActiveClip|null>(null);
-  const [toolSearch,setToolSearch]=useState("");
-  const [toolRole,setToolRole]=useState("All");
-  const [moveSearch,setMoveSearch]=useState("");
-  const [comboKind,setComboKind]=useState("All");
-  const [opponentSearch,setOpponentSearch]=useState("");
-  const [opponent,setOpponent]=useState<string|null>(null);
-  const [completed,setCompleted]=useState<string[]>([]);
-  const [practiceNote,setPracticeNote]=useState("");
-  const [saved,setSaved]=useState("");
-  const activeOpponent=opponent ? getOpponentProfile(opponent) : null;
-  const focus=opponent ? ROGER_MATCHUP_FOCUS[getMatchupDataName(opponent)] : null;
-  const shownMoves=useMemo(()=>ROGER_MOVES.filter(row=>`${row.command} ${row.name??""} ${row.notes??""}`.toLowerCase().includes(moveSearch.toLowerCase())),[moveSearch]);
-  function playClip(clipKey:string,clip:{label:string;search:string},characterSlug=OKIZEME_CHARACTER) {
-    setActiveClip(current=>current?.clipKey===clipKey?null:{clipKey,clip,characterSlug});
+  const [tab, setTab] = useState<Tab>("Combos");
+  const [starter, start] = useState(starters[0]);
+  const [variant, setVariant] = useState(0);
+  const [finish, setFinish] = useState(0);
+  const [opponent, change] = useState("Dragunov");
+  const [clip, setClip] = useState<GuideActiveClip | null>(null);
+  const [practised, setPractised] = useState(false);
+  const clear = () => setClip(null);
+  const play = (
+    clipKey: string,
+    move: { label: string; search: string },
+    characterSlug = "roger-jr",
+  ) =>
+    setClip((old) =>
+      old?.clipKey === clipKey ? null : { clipKey, clip: move, characterSlug },
+    );
+  const watch: Watch = (input) =>
+    play("roger-" + input, { label: input, search: input });
+  function navigate(next: Tab) {
+    clear();
+    setTab(next);
+    if (next === "Practice") setPractised(true);
+    const nav = document.getElementById("roger-tabs");
+    if (nav && nav.getBoundingClientRect().top < 0)
+      nav.scrollIntoView({ block: "start" });
   }
-  const advice={briefing:focus||`Start with Roger’s compact checks and correct punishment. ${activeOpponent?.gamePlan||""}`,doThis:["Use 2,1 at i10, b+2,4 at i14 and uf+4 at i15 only when the window and reach fit.","After a blocked low, use the crouching ladder rather than a standing launcher."],dodge:["Record the opponent’s actual approach and follow-up before choosing a movement answer."],utilise:["Use single mids and df+3 on a sidestep read; enter Rocket after a confirmed hit."],avoid:["Do not turn plus frames into an automatic slow stance attack.","Do not treat normal-hit df+2 as a launcher."]};
-
-  return <div className="space-y-7 text-slate-700">
-    <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 sm:p-6"><p className="text-sm font-semibold uppercase tracking-widest text-amber-800">Roger Jr. · Pocket Commander</p><h2 className="mt-2 text-2xl font-semibold text-slate-950">Get close. Read the response. Choose your branch.</h2><p className="mt-3 max-w-3xl text-base leading-7">Build around small pokes and reliable punishment, then add Rocket, Astronauts, back turn and Heat-only Bobbin Dance. This guide gives you a compact first session and a deeper reference when you need it.</p></div>
-    <nav aria-label="Roger guide sections" className="grid grid-cols-2 gap-2 sm:grid-cols-4">{tabs.map(name=><button key={name} type="button" aria-pressed={tab===name} onClick={()=>{setTab(name);setActiveClip(null);}} className={`rounded-xl border px-3 py-3 text-base font-medium ${tab===name?"border-amber-400 bg-amber-300 text-slate-950":"border-slate-200 bg-white text-slate-600 hover:border-amber-400"}`}>{name}</button>)}</nav>
-    <NotationLegend/>
-    <GuideClipSection accent="amber" characterSlug={OKIZEME_CHARACTER} activeClip={activeClip} onDismiss={()=>setActiveClip(null)} getHref={(search,slug)=>getOkizemeDatabaseUrl(slug,search)} contentClassName="grid-cols-1">
-      {tab==="Start here"&&<Section title="Your first session">
-        <div className="grid gap-4 md:grid-cols-2"><Card title="A six-move foundation"><p>Start with jab 1, mid df+1, low d+2, punish 2,1, launcher uf+4 and ws4 after blocked lows. Ignore the rest until you can explain why you pressed each one.</p><div className="flex flex-wrap gap-2">{["1","df+1","d+2","2,1","uf+4","ws4"].map(move=><Play onPlay={playClip} key={move} move={move}/>)}</div></Card><Card title="The rule that prevents most early drops"><p><strong>Normal-hit df+2 does not launch.</strong> It enters Rocket at +9. Its counter hit launches. Your standing normal-hit launch punish is uf+4; your crouching Tornado launcher is ws1.</p><div className="flex flex-wrap gap-2"><Play onPlay={playClip} move="df+2"/><Play onPlay={playClip} move="uf+4"/><Play onPlay={playClip} move="ws1"/></div></Card></div>
-        <Card title="A simple round plan"><ol className="list-decimal space-y-3 pl-5"><li><strong>Approach behind guard.</strong> Take space in steps. Do not open every exchange with the slow Astronauts leap.</li><li><strong>Ask a small question.</strong> Jab or df+1, then watch for a jab, duck, step or a patient guard.</li><li><strong>Match the answer.</strong> Against ducking, use a mid; against a sidestep read, test df+3; against waiting, introduce a throw or low.</li><li><strong>Spend real openings.</strong> Punish the blocked move at the correct speed. Confirm a hit entry before choosing your Rocket branch.</li><li><strong>Keep one combo and one wall finish.</strong> Add difficult conversions after you stop dropping the basic opportunity.</li></ol></Card>
-        <div className="grid gap-4 md:grid-cols-2"><Card title="If you are getting interrupted"><p>Check whether the stance entry was blocked or hit. Start with 2,1 on hit; compare its +9 ROC state with -1 on block. Reduce your attack to a jab or mid check and record the opponent’s answer.</p></Card><Card title="If they keep ducking or stepping"><p>Use a mid you have tested, not a longer high string. df+3 is homing and mid; uf+1 is homing and high. Homing fixes a tracking question, not a hit-level question.</p></Card></div>
-        <Card title="Learn from the official introduction"><p>The developer starter video is a useful visual overview before the detailed move and stance reference.</p><a className="font-medium text-amber-800 underline" href="https://www.youtube.com/watch?v=1HsRz8zm4-Q" target="_blank" rel="noreferrer">Watch Bandai Namco’s Roger Jr. starter guide</a></Card>
-      </Section>}
-
-      {tab==="Key moves"&&<Section title="Choose a tool for a job">
-        <div className="grid gap-3 sm:grid-cols-2"><label className="space-y-2">Search key moves<input className={input} value={toolSearch} onChange={e=>setToolSearch(e.target.value)} placeholder="Move, purpose or habit"/></label><label className="space-y-2">Role<select className={input} value={toolRole} onChange={e=>setToolRole(e.target.value)}>{["All",...new Set(ROGER_TOOLS.map(x=>x.role))].map(role=><option key={role}>{role}</option>)}</select></label></div>
-        <div className="grid gap-4 md:grid-cols-2">{ROGER_TOOLS.filter(x=>(toolRole==="All"||x.role===toolRole)&&`${x.move} ${x.role} ${x.use} ${x.risk}`.toLowerCase().includes(toolSearch.toLowerCase())).map(tool=><Card key={tool.move} title={tool.role}><Play onPlay={playClip} move={tool.move}/><Facts move={tool.move}/><p>{tool.use}</p><p className="border-l-2 border-amber-300 pl-3"><strong>Watch the risk.</strong> {tool.risk}</p></Card>)}</div>
-        <details className={panel}><summary className="cursor-pointer text-lg font-semibold text-slate-950">Full move reference · {ROGER_MOVES.length} source records</summary><p className="my-4 leading-7">Search commands, names and notes. Blank values stay “Not listed”; transitions are not assigned attack frames. Key teaching moves above have audited clip buttons.</p><label className="block space-y-2">Search full movelist<input className={input} value={moveSearch} onChange={e=>setMoveSearch(e.target.value)} placeholder="For example AST, throw, homing or ws"/></label><p className="my-3 text-sm text-slate-500">{shownMoves.length} records</p><div className="overflow-x-auto"><table className="w-full min-w-[620px] text-left text-sm"><thead><tr>{["Command / name","Level","Startup","Block","Hit / CH","Notes"].map(x=><th className="border-b border-slate-300 p-3" key={x}>{x}</th>)}</tr></thead><tbody>{shownMoves.map(row=><tr key={row.command} className="border-b border-slate-100"><td className="p-3"><MoveNotation notation={row.command} accent="amber" size="sm"/><p className="mt-1 text-slate-500">{row.name}</p></td><td className="p-3">{row.hitLevel||"Not listed"}</td><td className="p-3">{row.startup||"Not listed"}</td><td className="p-3">{row.block||"Not listed"}</td><td className="p-3">{row.hit||"—"} / {row.counter||"—"}</td><td className="max-w-xs p-3 whitespace-pre-line">{row.notes||"—"}</td></tr>)}</tbody></table></div></details>
-      </Section>}
-
-      {tab==="Stances"&&<Section title="Four states, different decisions">
-        <p className="text-base leading-7">ROC = Rocket, AST = Astronauts, BOB = Heat-only Bobbin Dance, BT = back turned. The entry’s advantage matters as much as the follow-up’s startup. Stance choices below are alternatives, not promised combo links.</p>
-        {ROGER_STANCES.map(stance=><article className={panel} key={stance.code}><h3 className="text-xl font-semibold text-slate-950">{stance.title}</h3><p className="mt-3 text-base leading-7"><strong>Entry:</strong> {stance.entry}</p><p className="mt-3 rounded-xl bg-amber-50 p-3 text-base leading-7">{stance.rule}</p><div className="mt-5 grid gap-4 md:grid-cols-2">{stance.choices.map(choice=><div key={choice.move} className="rounded-xl border border-slate-200 p-4"><Play onPlay={playClip} move={choice.move}/><Facts move={choice.move}/><p className="mt-3 leading-7">{choice.use}</p><p className="mt-2 leading-7 text-slate-500">{choice.risk}</p></div>)}</div></article>)}
-        <Card title="A safe way to learn a stance"><p>Choose one entry. Record the dummy jabbing, standing, ducking and moving. Test one option against all four recordings before adding another. Keep your losses in the practice note; a move winning once is not a universal setup.</p></Card>
-      </Section>}
-
-      {tab==="Punishment"&&<Section title="Make the guaranteed opportunity count">
-        <div className="grid gap-4 md:grid-cols-2"><Card title="Standing: do not invent an i13 launcher"><p>Use 2,1 from i10 through the small punish windows. At i14 use b+2,4; at i15 use uf+4 for a normal-hit launch. f+2 is an i13 high wall-splat option, but it is situational rather than a universal replacement for 2,1.</p></Card><Card title="Crouching: respect the i11–i14 gap"><p>Use ws4 at i11–13, ws2,1 at i14 and ws1 from i15 for a Tornado launch. After a blocked low, a standing hopkick is not the same action as a while-standing punish.</p></Card></div>
-        <Card title="Timing is only the first check"><p>The ladder checks startup against disadvantage; it cannot prove that a move reaches after pushback, hits an unusual recovery state or works off-axis. Record the exact blocked move and verify range. Dash inputs add execution time.</p></Card>
-        <div className={panel}><MatchupPunishmentSection characterId="roger" opponentName="Roger Jr. (mirror)" accent="amber" onPlayClip={playClip} activeClipKey={activeClip?.clipKey}/></div>
-      </Section>}
-
-      {tab==="Combos"&&<Section title="Source-listed routes you can practise">
-        <p className="text-base leading-7">Pick the starter state first, then the route. These are published reference sequences, not new frame-by-frame video extractions or in-game-tested damage promises. No damage total is assigned without a matching verified demonstration.</p><p className="text-sm leading-6 text-slate-500">Wavu’s combo page uses RS for Rocket; the move database calls it ROC. The current records conflict on the reference’s SS+4 Tornado example, so that example is not taught as a verified starter.</p>
-        <label className="block max-w-xs space-y-2">Route type<select className={input} value={comboKind} onChange={e=>setComboKind(e.target.value)}>{["All","Launch","Short","Heat","Wall"].map(x=><option key={x}>{x}</option>)}</select></label>
-        {ROGER_COMBOS.filter(x=>comboKind==="All"||x.kind===comboKind).map(combo=><article key={combo.title} className={panel}><p className="text-sm font-medium text-amber-800">{combo.kind}</p><h3 className="mt-2 text-xl font-semibold text-slate-950">{combo.title}</h3><div className="mt-4 grid gap-4 lg:grid-cols-[1fr_2fr]"><div className="rounded-xl bg-slate-50 p-4"><p className="font-semibold">Starter / state</p><p className="mt-2 leading-7">{combo.starter}</p></div><div><ol className="flex flex-wrap gap-3" aria-label={`${combo.title} inputs`}>{combo.moves.map((move,i)=><li key={`${i}-${move}`} className="rounded-xl border border-slate-200 p-3"><p className="mb-2 text-sm text-slate-500">Step {i+1}</p><Play onPlay={playClip} move={move}/></li>)}</ol></div></div><p className="mt-4 border-l-2 border-amber-300 pl-4 leading-7">{combo.cue}</p><a className="mt-4 inline-block text-sm font-medium text-amber-800 underline" href={combo.source} target="_blank" rel="noreferrer">Check original combo reference</a></article>)}
-        <Card title="Wall carry, wall finish and wake-up are different"><p>Confirm wall contact and height before swapping to a wall route. After the listed finish, the next mixup is okizeme; it is not automatically extra guaranteed damage. Floor and balcony breaks create new states that must be tested separately.</p></Card>
-      </Section>}
-
-      {tab==="Heat & throws"&&<Section title="Spend the resource with a plan">
-        <Card title="Your five Heat engagers"><div className="flex flex-wrap gap-2">{["1,2,2","b+2,4","f,F+2","ROC.4,3","AST.1"].map(move=><Play onPlay={playClip} key={move} move={move}/>)}</div><p>1,2,2 is natural on first counter hit, not an all-purpose guaranteed i10 three-hit punish. b+2,4 is a natural i14 mid-mid punish. Keep Heat available, Heat active and Heat Dash conditions separate.</p></Card>
-        <div className="grid gap-4 md:grid-cols-2">{ROGER_HEAT.map(x=><Card title={x.move} key={x.move}><Play onPlay={playClip} move={x.move}/><Facts move={x.move}/><p>{x.use}</p></Card>)}</div>
-        <Card title="At the wall or a breakable stage"><p>Watch position before spending Heat: f,F+2, b+2,4 and ROC.4,3 list balcony-break properties; Heat Smash and several throws list floor break. A stage interaction is a condition, not a free extra combo route. Test the exact height and axis.</p></Card>
-        <h3 className="text-xl font-semibold text-slate-950">Throw choices and defender’s breaks</h3><p className="leading-7">The break shown is the opponent’s response to your throw. Generic throws allow 1 or 2; command throws have specific breaks. “Unbreakable” still leaves counterplay before the grab connects.</p>
-        <div className="grid gap-4 md:grid-cols-2">{ROGER_THROWS.map(x=><Card title={`Break: ${x.break}`} key={x.move}><Play onPlay={playClip} move={x.move}/><p>{x.use}</p></Card>)}</div>
-      </Section>}
-
-      {tab==="Matchups"&&<Section title="Every opponent, one loading-screen plan">
-        <p className="leading-7">All 43 fighters, including Bob and the Roger mirror. Each has the shared opponent reference and Roger’s punish ladder. Selected opponents have an extra Roger-focused reminder; other plans are fundamentals, not bespoke lab-tested matchup claims.</p>
-        <label className="block space-y-2">Find an opponent<input className={input} value={opponentSearch} onChange={e=>{setOpponentSearch(e.target.value);setActiveClip(null);}} placeholder="Bob, Feng, Roger…"/></label>
-        <div className="flex flex-wrap gap-2">{matchupNames.filter(name=>name.toLowerCase().includes(opponentSearch.toLowerCase())).map(name=><button key={name} type="button" aria-pressed={opponent===name} onClick={()=>{setOpponent(opponent===name?null:name);setActiveClip(null);}} className={`rounded-full border px-4 py-2 text-base ${opponent===name?"border-amber-500 bg-amber-300 text-slate-950":"border-slate-200 bg-white hover:border-amber-500"}`}>{name}</button>)}</div>
-        {opponent?<article className={panel}><h3 className="text-xl font-semibold text-slate-950">Roger Jr. vs {opponent}</h3><p className="mt-4 rounded-xl bg-amber-50 p-4 text-base leading-7">{focus||"Roger fundamentals: block first, punish by speed and reach, then use your confirmed hit entry to start a stance decision. The opponent reference below supplies their specific threats."}</p><MatchupOpponentProfileSection opponentName={opponent} onPlayClip={playClip} activeClipKey={activeClip?.clipKey}/><MatchupPunishmentSection characterId="roger" opponentName={opponent} accent="amber" onPlayClip={playClip} activeClipKey={activeClip?.clipKey}/><MatchupBeatAdviceSection characterId="roger" opponentName={opponent} accent="amber" bullets={advice}/></article>:<p className="text-base text-slate-500">Choose an opponent to open the briefing.</p>}
-      </Section>}
-
-      {tab==="Practice"&&<Section title="Turn reading into repeatable decisions">
-        <p className="leading-7">Choose one drill for a short session. Success means the right response to a randomised recording, not repeating a sequence against an idle dummy. Session checks reset on reload; save your note separately below.</p><p className="font-medium text-amber-800">{completed.length} of {ROGER_DRILLS.length} drills checked this session</p>
-        <div className="grid gap-4 md:grid-cols-2">{ROGER_DRILLS.map(drill=><Card title={`${drill.title} · ${drill.minutes}`} key={drill.title}><p>{drill.task}</p><p><strong>Pass when:</strong> {drill.pass}</p><div className="flex flex-wrap gap-2">{drill.moves.map(move=><Play onPlay={playClip} key={move} move={move}/>)}</div><label className="flex items-center gap-3"><input type="checkbox" className="size-5 accent-amber-600" checked={completed.includes(drill.title)} onChange={e=>setCompleted(current=>e.target.checked?[...current,drill.title]:current.filter(x=>x!==drill.title))}/>Completed this session</label></Card>)}</div>
-        <Card title="Your next-session note"><label className="block space-y-2">What failed, and what will you record next?<textarea rows={5} value={practiceNote} onChange={e=>{setPracticeNote(e.target.value);setSaved("");}} className={input} placeholder="Example: 2,1 was blocked and I still forced ROC.1. Next time: randomise guard and test the exit."/></label><div className="flex flex-wrap gap-3"><button className="rounded-xl bg-slate-900 px-4 py-3 font-medium text-white" onClick={()=>{try{localStorage.setItem(noteKey,practiceNote);setSaved("Note saved on this browser.");}catch{setSaved("This browser could not save the note. Copy it before leaving.");}}}>Save note</button><button className="rounded-xl border border-slate-300 px-4 py-3" onClick={()=>{try{const value=localStorage.getItem(noteKey);if(value!==null){setPracticeNote(value);setSaved("Saved note loaded.");}else setSaved("No saved note in this browser yet.");}catch{setSaved("Saved notes are unavailable in this browser.");}}}>Load saved note</button></div><p role="status" className="text-sm">{saved}</p></Card>
-      </Section>}
-    </GuideClipSection>
-    <details className={panel}><summary className="cursor-pointer text-base font-semibold text-slate-950">How to read frames and source limits</summary><div className="mt-4 space-y-3 text-base leading-7"><p>i15 means the move’s startup begins hitting on frame 15; a dash input or stance entry adds time. A minus value is disadvantage after block, not a guarantee that your punish reaches.</p><p>h / m / l = high / mid / low. c = a crouching state; g = the opponent can guard; a = airborne reaction. ROC, AST, BT and BOB name the resulting stance. String startup fields may omit later-hit timings.</p><p>Sources checked {ROGER_CHECKED}. Commands and frame values are reference data, not fresh in-game testing. Combo state/axis requirements remain important. Conflicting starter descriptions are identified in the combo section rather than silently guessed.</p></div></details>
-    <footer className="rounded-2xl border border-slate-200 p-4 sm:p-6"><h2 className="text-lg font-semibold text-slate-950">Sources and further study</h2><p className="mt-2 text-sm text-slate-500">Reference snapshot checked {ROGER_CHECKED}.</p><ul className="mt-4 space-y-4">{ROGER_SOURCES.map(source=><li key={source.href}><a href={source.href} target="_blank" rel="noreferrer" className="text-base font-medium text-amber-800 underline">{source.title}</a><p className="mt-1 text-sm leading-6 text-slate-500">{source.detail}</p></li>)}</ul></footer>
-  </div>;
+  function choose(id: string, i = 0) {
+    const next = starters.find((x) => x.id === id);
+    if (!next?.routes[i]) return;
+    start(next);
+    setVariant(i);
+    clear();
+    if (tab !== "Combos") navigate("Combos");
+    else {
+      const panel = document.getElementById("roger-route");
+      if (panel && panel.getBoundingClientRect().top < 0)
+        panel.scrollIntoView({ block: "start" });
+    }
+  }
+  function opponentChange(name: string) {
+    change(name);
+    clear();
+  }
+  const focus = ROGER_MATCHUP_FOCUS[getMatchupDataName(opponent)];
+  return (
+    <>
+      <nav
+        id="roger-tabs"
+        className={ui.nav + " " + css.nav}
+        aria-label="Roger guide"
+      >
+        {tabs.map((t) => (
+          <button key={t} onClick={() => navigate(t)} aria-pressed={tab === t}>
+            {t}
+          </button>
+        ))}
+      </nav>
+      <GuideClipSection
+        characterSlug="roger-jr"
+        activeClip={clip}
+        onDismiss={clear}
+        getHref={(search, slug) => getOkizemeDatabaseUrl(slug, search)}
+        accent="amber"
+        contentClassName="grid-cols-1"
+      >
+        {tab === "Combos" && (
+          <Conversion
+            starter={starter}
+            index={variant}
+            choose={choose}
+            watch={watch}
+            wall={(i) => {
+              setFinish(i);
+              navigate("Wall & oki");
+            }}
+          />
+        )}
+        {tab === "Wall & oki" && (
+          <Wall start={finish} choose={choose} watch={watch} />
+        )}
+        {tab === "Pressure" && <Pressure watch={watch} choose={choose} />}
+        {tab === "Moves" && <MoveList watch={watch} choose={choose} />}
+        {tab === "Punishment" && (
+          <section className={ui.panel}>
+            <Punishment
+              kit={rogerKit}
+              opponent={opponent}
+              change={opponentChange}
+              roster={roster}
+              choose={choose}
+              clear={clear}
+              play={play}
+              active={clip?.clipKey}
+              profile={() => navigate("Matchups")}
+            />
+          </section>
+        )}
+        {tab === "Matchups" && (
+          <section className={ui.panel}>
+            <div className={ui.kicker}>
+              Matchups / {roster.length} opponents
+            </div>
+            <div className={ui.inline}>
+              <h2>Roger vs</h2>
+              <select
+                aria-label="Opponent"
+                value={opponent}
+                onChange={(e) => opponentChange(e.target.value)}
+              >
+                {roster.map((n) => (
+                  <option key={n}>{n}</option>
+                ))}
+              </select>
+            </div>
+            <button className={ui.link} onClick={() => navigate("Punishment")}>
+              Defend against {opponent} · movement, strings & punishes →
+            </button>
+            {focus && <p>{focus}</p>}
+            <MatchupOpponentProfileSection
+              opponentName={opponent}
+              activeClipKey={clip?.clipKey}
+              onPlayClip={play}
+            />
+          </section>
+        )}
+        {practised && (
+          <div hidden={tab !== "Practice"}>
+            <Practice watch={watch} />
+          </div>
+        )}
+      </GuideClipSection>
+      <footer className={ui.footer}>
+        <b>References</b>
+        {Object.entries(sources).map(([key, url], i) => (
+          <a href={url} key={key} target="_blank" rel="noreferrer">
+            {
+              [
+                "Carry & oki",
+                "Wavu combos",
+                "Newkyu routes",
+                "Heat",
+                "Rocket",
+                "Astronauts",
+                "Punishers",
+                "Move data",
+              ][i]
+            }{" "}
+            ↗
+          </a>
+        ))}
+        {ROGER_SOURCES.slice(0, 2).map((x) => (
+          <a key={x.href} href={x.href} target="_blank" rel="noreferrer">
+            {x.title} ↗
+          </a>
+        ))}
+      </footer>
+    </>
+  );
 }

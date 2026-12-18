@@ -40,7 +40,7 @@ export const ROGER_TOOLS = [
   { move: "f+4", role: "Stance entry", use: "i16–17 mid into back turn. A compact entry to study after Rocket fundamentals.", risk: "-2 BT on block and -1 BT on hit: entry alone does not mean advantage." },
   { move: "ws4", role: "Punishment", use: "i11–12 mid from crouch. Your baseline after small unsafe lows.", risk: "Keep using this at -12/-13 rather than inventing a faster ws2." },
   { move: "ws2,1", role: "Punishment", use: "i14 natural mid-high string with a wall-splat role.", risk: "Choose only when the punish is guaranteed; the high finish is a separate offensive risk." },
-  { move: "ws1", role: "Launcher", use: "i15–16 Tornado launcher from crouch. It spends Tornado immediately, so use the appropriate continuation.", risk: "-16 on block. Normal-launch and Tornado-launch combo routes are different." },
+  { move: "ws1", role: "Launcher", use: "i15–16 launch from crouch. Press AST.4 on entry and save the Rocket flip for the juggle.", risk: "−16 on block. Use it against a confirmed stagger or a long high whiff." },
 ];
 
 export const ROGER_STANCES = [
@@ -58,14 +58,14 @@ export const ROGER_STANCES = [
     { move: "AST.4", use: "i20–21 homing high, +4 on block.", risk: "A duck read still beats a homing high." },
     { move: "AST.3+4", use: "i22–23 unbreakable stance throw.", risk: "Unbreakable does not mean unavoidable. Test ducking and movement against the entry." },
   ] },
-  { code: "BOB", title: "Bobbin Dance · Heat only", entry: "H.f+3+4, H.d+3+4, or blocked H.f+2,1,2.", rule: "BOB is a Heat stance code, not the opponent Bob. Practise how each entry changes the opponent’s available answers.", choices: [
+  { code: "BOB", title: "Bobbin Dance · Heat only", entry: "Hit with H.f+3+4 or H.d+3+4, or have H.f+2,1,2 blocked.", rule: "BOB is a Heat stance code, not the opponent Bob. Practise how each entry changes the opponent’s available answers.", choices: [
     { move: "BOB.1", use: "i13 unblockable high.", risk: "Unblockable high is still high: do not describe it as a guaranteed hit." },
     { move: "BOB.2", use: "i17–18 mid Tornado launcher, 0 on block.", risk: "Neutral on block is a reset, not continuing frame advantage." },
   ] },
   { code: "BT", title: "Back turned", entry: "f+4, ub+3, or B transitions from d+1+2 strings.", rule: "Use the entry’s hit/block state. Being back turned carries defensive restrictions, so learn one option and an exit before expanding.", choices: [
     { move: "BT.1", use: "i8 high check from back turn.", risk: "-3 on block and can be ducked." },
     { move: "BT.4", use: "i17–18 low, +7c BT on hit.", risk: "You remain back turned; it is -8 BT on block." },
-    { move: "BT.3+4", use: "i14–15 mid Tornado launcher.", risk: "-13 on block. Reserve the launch commitment for a read." },
+    { move: "BT.3+4", use: "i14–15 mid launcher. Pick up with standing 4.", risk: "-13 on block. Reserve the launch commitment for a read." },
     { move: "BT.3", use: "Slower mid with +5c BT on block.", risk: "Do not confuse its i22–23 startup with the faster launcher." },
   ] },
 ];
@@ -73,7 +73,7 @@ export const ROGER_STANCES = [
 const comboSource = "https://wavu.wiki/t/Roger_Jr._combos";
 export const ROGER_COMBOS = [
   { title: "Regular airborne launch", kind: "Launch", starter: "Normal-hit uf+4 is your standing launch-punish starter. This is the reference’s regular-launch category.", moves: ["4", "df+4,3", "df+2", "ROC.1+2,1+2", "uf+3", "f,F+2"], cue: "Tornado occurs at ROC.1+2,1+2. Add the source’s optional dash before uf+3 when spacing requires it. Do not expect normal-hit df+2 alone to launch.", source: comboSource },
-  { title: "Tornado already used", kind: "Launch", starter: "Opponent is airborne and Tornado has already been spent. The source gives SS+4 as its example, but that starter conflicts with the current move record; use this as a state reference, not a verified ws1 conversion.", moves: ["uf+3", "df+4", "df+2", "ROC.1+2,1+2"], cue: "No second Tornado is available. Confirm pickup height and range in practice for your exact starter.", source: comboSource },
+  { title: "Tornado already used", kind: "Launch", starter: "Opponent is airborne and Tornado has already been spent. Look for the flip on a clean-hit SS.4 or after BOB.2. The ws1 launch uses AST.4 instead.", moves: ["uf+3", "df+4", "df+2", "ROC.1+2,1+2"], cue: "No second Tornado is available. Confirm pickup height and range in practice for your exact starter.", source: comboSource },
   { title: "Counter-hit string conversion", kind: "Short", starter: "Only the final 1 of (1,2),1 counter-hits; the first two hits are setup notation.", moves: ["f,n,d,df+1"], cue: "Source lists Nature Step 1 after this specific counter hit. This is not a guaranteed route from normal-hit 1,2,1.", source: comboSource },
   { title: "CH f+3 → short follow-up", kind: "Short", starter: "f+3 counter hit, outside Heat.", moves: ["f+2"], cue: "Recognise the counter-hit state before committing. Test reach; do not transfer this to normal hit.", source: comboSource },
   { title: "CH f+3 → engage Heat", kind: "Heat", starter: "f+3 counter hit with Heat engagement available.", moves: ["b+2,4"], cue: "The source lists the Heat-engaging follow-up. Keep it separate from the Heat-active string below.", source: comboSource },
@@ -83,11 +83,11 @@ export const ROGER_COMBOS = [
 ];
 
 export const ROGER_THROWS = [
-  { move: "1+3", break: "1 or 2", use: "Generic throw; the source lists a floor break." },
-  { move: "2+4", break: "1 or 2", use: "Generic throw with the other animation. Do not teach it as a command throw with a fixed 2 break." },
-  { move: "f+1+4", break: "1", use: "Command throw. A practical first distinct break to train." },
-  { move: "f+2+3", break: "2", use: "Command throw with floor-break property." },
-  { move: "uf+1+2", break: "1+2", use: "i12 command throw with floor break. Do not confuse this with the mid u+1+2." },
+  { move: "1+3", break: "1 or 2", use: "Generic throw. Choose this side over 2+4 on a breakable floor." },
+  { move: "2+4", break: "1 or 2", use: "Either punch breaks it. Change to a command throw if they keep tapping 1." },
+  { move: "f+1+4", break: "1", use: "Use this when they default to a right-punch break. The motion version starts faster." },
+  { move: "f+2+3", break: "2", use: "Right-punch break with a floor conversion. Choose it when they keep breaking with 1." },
+  { move: "uf+1+2", break: "1+2", use: "i12 command throw. Pair it with the slower mid u+1+2 to catch a duck." },
   { move: "f,b,db,d,df,F+1", break: "1", use: "Motion-input command throw. Train clean execution before trying it under pressure." },
   { move: "f,b,db,d,df,F+2", break: "2", use: "Motion-input command throw with floor break." },
   { move: "f+1+3", break: "Unbreakable", use: "Stance-entry throw leading to +13 AST. Unbreakable does not remove pre-throw counterplay." },
@@ -97,7 +97,7 @@ export const ROGER_THROWS = [
 export const ROGER_HEAT = [
   { move: "H.f+2,1,2", use: "High string: +10 BOB on block. Compare it with the mid-ending H.f+2,1,df+2 instead of calling the two endings a guaranteed sequence." },
   { move: "H.f+2,1,df+2", use: "Mid finish at -9 on block with Tornado property. It changes the ducking decision after the high opening, not whether the opening can be ducked." },
-  { move: "H.f+3+4", use: "i15–40 power crush with Tornado; 0 BOB on block. The listed armour begins at frame 6, not frame 1." },
+  { move: "H.f+3+4", use: "i15–40 armoured mid. Neutral on block, +10 BOB on hit. Armour starts on frame 6." },
   { move: "H.d+3+4", use: "i20–21 low, -14 on block and +10 BOB on hit. The BOB entry is the hit reward; a blocked low does not give that advantage." },
   { move: "H.2+3", use: "Mid Heat Smash at i18–33; +13 AST on block with floor break. Train the resulting stance choices against multiple recorded defenses." },
 ];

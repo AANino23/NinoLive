@@ -1,4 +1,33 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { RogerGuide } from "./roger-guide";
-export const metadata={title:"Roger Jr. Guide · Moves, Stances, Combos & Matchups | NinoLive",description:"A complete Tekken 8 Roger Jr. study guide: key moves, Rocket and Astronauts stances, Bobbin Dance, punishers, source-listed combos, Heat, throws, drills and all 43 matchups."};
-export default function RogerPage(){return <main className="mx-auto min-h-screen w-full max-w-6xl px-4 py-6 sm:px-10 sm:py-14"><div className="rounded-3xl border border-slate-200 bg-white/80 p-5 shadow-2xl shadow-slate-300/40 sm:p-12"><header className="mb-8 flex flex-wrap items-start justify-between gap-4"><div><p className="text-sm font-medium uppercase tracking-[.3em] text-amber-700">NinoLive · Tekken 8</p><h1 className="mt-4 text-4xl font-semibold tracking-tight text-slate-950 sm:text-6xl">Roger Jr.</h1><p className="mt-4 max-w-2xl text-base leading-7 text-slate-600">A full study guide for close-range decisions, stance pressure and reliable punishment. Learn the small game first; open the deeper reference as you improve.</p></div><Link className="rounded-full border border-slate-200 px-4 py-2 text-sm text-slate-600 hover:border-amber-500" href="/">Back to dashboard</Link></header><RogerGuide/></div></main>}
+import ui from "../bryan/bryan.module.css";
+import styles from "./roger.module.css";
+
+export const metadata: Metadata = {
+  title: "Roger Jr. combos, stance pressure & punishment | NinoLive",
+  description:
+    "Choose a Roger Jr. launcher, counter hit or Heat entry in Tekken 8. See the inputs, wall carry, wake-up reads, stance options and matchup defence.",
+};
+export default function RogerPage() {
+  return (
+    <main className={ui.page + " " + styles.roger}>
+      <div className={ui.container}>
+        <header className={ui.header}>
+          <div>
+            <Link className={ui.home} href="/">
+              ← NinoLive
+            </Link>
+            <h1>
+              Roger <em>Jr.</em>
+            </h1>
+          </div>
+          <div className={ui.season}>
+            <span>Tekken 8</span>Season 03
+          </div>
+        </header>
+        <RogerGuide />
+      </div>
+    </main>
+  );
+}

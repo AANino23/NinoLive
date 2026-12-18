@@ -128,7 +128,7 @@ export function parseMoves(data: unknown) {
   return rows;
 }
 
-export function punish(m: Move): Window | null {
+export function blockWindow(m: Move) {
   const final = hits(m.hitLevel).at(-1);
   const match = /^-(\d+)(c?)(?:~-(\d+)(c?))?$/.exec(m.block);
   if (
@@ -143,6 +143,13 @@ export function punish(m: Move): Window | null {
   const frames = Math.min(Number(match[1]), Number(match[3] ?? match[1]));
   if (frames < 10) return null;
   const crouch = final === "l" || !!match[2];
+  return { frames, crouch };
+}
+
+export function punish(m: Move): Window | null {
+  const window = blockWindow(m);
+  if (!window) return null;
+  const { frames, crouch } = window;
   const answer = (input: string, note: string) => ({
     input,
     frames,
@@ -284,6 +291,8 @@ export function findMoves(
   search: string,
   filter: Filter,
   pattern: string,
+  counter: typeof punish = punish,
+  launchers: readonly string[] = ["ws1", "f,n,b+2", "f+4,1"],
 ) {
   const query = search.trim().toLowerCase();
   const loose = simple(query);
@@ -304,9 +313,9 @@ export function findMoves(
         return false;
       switch (filter) {
         case "Punishable":
-          return !!punish(m);
+          return !!counter(m);
         case "Launch window":
-          return ["ws1", "f,n,b+2", "f+4,1"].includes(punish(m)?.input ?? "");
+          return launchers.includes(counter(m)?.input ?? "");
         case "Ends high":
           return seq.endsWith("h") && seq.length > 1;
         case "Ends low":

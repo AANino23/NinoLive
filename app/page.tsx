@@ -4,7 +4,7 @@ const sections = [
   {
     title: "Roger Jr.",
     href: "/roger",
-    description: "Learn Roger Jr. with a complete study guide: pokes, Rocket and Astronauts stance choices, Heat, throws, punishment, combos and every matchup.",
+    description: "Pick a launcher, time the Heat Burst and adapt to the wall. Explore Roger’s stance pressure, throw mix-ups and matchup drills.",
   },
   {
     title: "Steve",

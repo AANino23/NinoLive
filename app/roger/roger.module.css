@@ -1,0 +1,233 @@
+.roger.roger {
+  --red: #a33e10;
+  --paper: #f4f5f7;
+}
+.roger .clip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  max-width: 100%;
+  padding: 3px 4px;
+  min-height: 34px;
+  border-radius: 6px;
+}
+.clip > span:last-child {
+  color: var(--red);
+  font-size: 10px;
+  opacity: 0.85;
+}
+.clip:hover,
+.clip:focus-visible {
+  background: #fff2dc;
+}
+.roger button[aria-pressed="true"]:not(.nav button):not(.modes button) {
+  box-shadow: none;
+}
+.roger aside [role="group"][aria-label="Starter"] button[aria-pressed="true"],
+.roger
+  aside
+  button[aria-pressed="true"]:not([role="group"] button):not(.modes button) {
+  background: #fff4e1;
+  border-color: #e5ab64;
+  color: #923601;
+}
+.roger aside button svg {
+  flex-shrink: 0;
+}
+.roger ol li button {
+  padding: 0;
+  min-height: 26px;
+}
+.roger ol li button:hover {
+  outline: 2px solid #e9aa62;
+}
+.roger ol li button > span:last-child {
+  font-size: 9px;
+}
+.roger [role="img"] span {
+  max-width: 100%;
+  flex-wrap: wrap;
+}
+.roger article,
+.roger aside,
+.roger section,
+.roger ol,
+.roger button,
+.roger [role="img"] {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.roger code {
+  overflow-wrap: anywhere;
+  font-size: 12px;
+  font-family: var(--font-geist-mono), monospace;
+}
+.roger h2 + div {
+  margin-top: 14px;
+}
+.roger button[aria-label^="Watch Roger"] {
+  border: 1px solid var(--line);
+  background: #fff;
+  padding: 7px 10px;
+}
+.roger ol button[aria-label^="Watch Roger"] {
+  border: 0;
+  background: transparent;
+  padding: 0;
+}
+.roger button[aria-label^="Watch Roger"]:hover {
+  border-color: var(--red);
+}
+.modes {
+  display: grid;
+  gap: 5px;
+  margin: 12px 0;
+}
+.modes button {
+  display: block;
+  text-align: left;
+  font-weight: 650;
+  padding: 11px;
+  border-radius: 9px;
+  color: var(--muted);
+  border: 1px solid var(--line);
+}
+.modes button:hover {
+  border-color: var(--red);
+}
+.modes button[aria-pressed="true"] {
+  color: white;
+  background: var(--ink);
+}
+.responses {
+  display: grid;
+  gap: 8px;
+  margin: 14px 0;
+}
+.answer {
+  padding: 12px 15px;
+  background: var(--paper);
+  border-radius: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.answer > div {
+  display: grid;
+  gap: 6px;
+  flex: 1 1 180px;
+  min-width: 0;
+}
+.answer p {
+  flex: 2 1 206px;
+  margin: 0;
+}
+.roger .search {
+  border: 1px solid #a9b2c3;
+  border-radius: 9px;
+  padding: 12px;
+  font-size: 16px;
+  min-width: 0;
+  max-width: 100%;
+  width: 320px;
+  background: white;
+}
+.roger textarea.search {
+  width: 100%;
+  margin: 12px 0;
+}
+.catalogue {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(310px, 100%), 1fr));
+  gap: 12px;
+}
+.catalogue article {
+  border: 1px solid var(--line);
+  padding: 15px;
+  border-radius: 12px;
+}
+.catalogue article > div {
+  margin-bottom: 12px;
+}
+.catalogue details p {
+  white-space: pre-line;
+}
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+}
+.stats div {
+  font-size: 12px;
+  padding: 8px 5px;
+  background: var(--paper);
+  border-radius: 7px;
+  font-weight: 650;
+}
+.stats dt {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+@media (max-width: 900px) {
+  .roger .nav button {
+    padding-inline: 8px;
+  }
+  .roger .nav {
+    justify-content: space-between;
+  }
+}
+@media (max-width: 780px) {
+  .modes {
+    display: flex;
+    flex-wrap: wrap;
+    margin: 9px 0 0;
+  }
+  .modes button {
+    padding: 8px;
+    font-size: 12px;
+  }
+  .roger aside button[aria-label] {
+    max-width: 100%;
+  }
+  .roger aside button[aria-label] span:last-child:not([role="img"]) {
+    font-size: 11px;
+  }
+}
+@media (max-width: 635px) {
+  .roger .nav {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 3px;
+    border: none;
+  }
+  .roger .nav button {
+    font-size: clamp(11px, 3vw, 13px);
+    padding: 10px 1px;
+    border: 1px solid var(--line);
+    background: #fff;
+    border-radius: 8px;
+  }
+  .roger .nav button[aria-pressed="true"] {
+    color: white;
+    background: var(--ink);
+    border-color: var(--ink);
+  }
+  .roger .nav button:last-child {
+    grid-column: span 2;
+  }
+  .roger .answer {
+    padding: 11px;
+  }
+  .roger .answer p {
+    margin: 0;
+  }
+  .roger .search {
+    width: 100%;
+  }
+  .roger ol button[aria-label^="Watch Roger"] {
+    justify-self: start;
+  }
+}
