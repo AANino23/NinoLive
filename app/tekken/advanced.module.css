@@ -1,0 +1,39 @@
+.feng.feng.feng {
+  --red: #007264;
+  --surface: #e3f5f0;
+  --line-accent: #73caba;
+}
+.lars.lars.lars {
+  --red: #4741a5;
+  --surface: #f0efff;
+  --line-accent: #a99beb;
+}
+:is(.feng, .lars)
+  aside
+  [role="group"][aria-label="Starter"]
+  button[aria-pressed="true"][aria-label],
+:is(.feng, .lars)
+  aside
+  button[aria-pressed="true"]:not([role="group"] button):not(
+    [class*="modes"] button
+  ):not([aria-label]) {
+  color: var(--red);
+  background: var(--surface);
+  border-color: var(--line-accent);
+}
+:is(.feng, .lars) [aria-label^="Watch "]:hover {
+  background: var(--surface);
+  outline-color: var(--line-accent);
+}
+:is(.feng, .lars) dd {
+  overflow-wrap: anywhere;
+}
+.lars h1 em {
+  font-size: 0.65em;
+}
+@media (max-width: 680px) {
+  .lars h1 em {
+    display: block;
+    font-size: clamp(17px, 5.8vw, 27px);
+  }
+}

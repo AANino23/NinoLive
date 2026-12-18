@@ -10,6 +10,7 @@
     "test:dragunov": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/test-dragunov.ts",
     "audit:clips": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/audit-clips.ts",
     "test:matchups": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/test-matchups.ts",
+    "test:advanced": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/test-advanced.ts",
     "test:roger": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/test-roger.ts"
   },
   "dependencies": {

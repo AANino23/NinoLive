@@ -34,7 +34,7 @@ const sections = [
     title: "Feng Wei",
     href: "/feng",
     description:
-      "Study Feng Wei in Tekken 8 with kenpo drills, back-sway bait notes, matchup reminders, and embedded move clips.",
+      "Choose Feng’s launch, time the wall spike and bait a whiff with Kenpo. Practise the punish against each opponent.",
   },
   {
     title: "Kazuya",
@@ -64,7 +64,7 @@ const sections = [
     title: "Lars",
     href: "/lars",
     description:
-      "Study Lars in Tekken 8 with silent-entry drills, burst offense notes, matchup reminders, and embedded move clips.",
+      "Convert Blue Bolt and Ark Blast, switch stances and adjust Lars’s wall carry. Drill strings and punish windows by opponent.",
   },
   {
     title: "Bryan",

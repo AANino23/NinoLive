@@ -34,7 +34,7 @@ type Read = Omit<BryanRead, "reply" | "alternative"> & {
   alternative?: string;
 };
 export type DefenceKit = {
-  id: "bryan" | "roger";
+  id: "bryan" | "roger" | "feng" | "lars";
   slug: string;
   player: string;
   punish: typeof punish;
@@ -139,7 +139,7 @@ function Clip({
       className={css.clip}
       aria-pressed={ctx.active === id}
       onClick={() =>
-        ctx.play(id, { label: text, search: videoInput(slug, input) }, slug)
+        ctx.play(id, { label: text, search: videoInput(slug, own ? input.replace(/~B$/, "") : input) }, slug)
       }
     >
       <Command input={input} />

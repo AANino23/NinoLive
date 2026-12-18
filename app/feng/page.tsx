@@ -1,35 +1,33 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { FengGuide } from "./feng-guide";
+import ui from "../bryan/bryan.module.css";
+import styles from "../roger/roger.module.css";
 
+import theme from "../tekken/advanced.module.css";
+export const metadata: Metadata = {
+  title: "Feng Wei combos, stance pressure & punishment | NinoLive",
+  description:
+    "Pick Feng’s launch, counter hit or sweep. See when to spend Tornado, use the Heat wall spike or bait a whiff with Kenpo.",
+};
 export default function FengPage() {
   return (
-    <main className="mx-auto flex min-h-screen w-full max-w-6xl flex-col px-4 py-6 sm:px-10 sm:py-14">
-      <div className="rounded-3xl border border-slate-200 bg-white/80 p-5 shadow-2xl shadow-slate-300/40 backdrop-blur sm:p-12">
-        <div className="flex flex-col-reverse gap-4 sm:flex-row sm:flex-wrap sm:items-start sm:justify-between">
-          <div className="min-w-0">
-            <p className="text-sm font-medium uppercase tracking-[0.35em] text-emerald-600">
-              NinoLive
-            </p>
-            <h1 className="mt-4 text-3xl font-semibold tracking-tight text-slate-950 sm:mt-6 sm:text-6xl">
-              Feng Wei
+    <main className={ui.page + " " + styles.roger + " " + theme.feng}>
+      <div className={ui.container}>
+        <header className={ui.header}>
+          <div>
+            <Link className={ui.home} href="/">
+              ← NinoLive
+            </Link>
+            <h1>
+              Feng <em>Wei</em>
             </h1>
-            <p className="mt-4 max-w-3xl text-sm leading-6 text-slate-600 sm:text-lg sm:leading-7">
-              A Tekken 8 Feng Wei study board with visual move notation, kenpo
-              drills, back-sway pressure notes, and embedded okizeme.gg clips for
-              fast review.
-            </p>
           </div>
-          <Link
-            href="/"
-            className="inline-flex shrink-0 self-end rounded-full border border-slate-200 px-4 py-2 text-sm text-slate-600 transition sm:self-start hover:border-emerald-400/60 hover:text-slate-950"
-          >
-            Back to dashboard
-          </Link>
-        </div>
-
-        <div className="mt-8 sm:mt-10">
-          <FengGuide />
-        </div>
+          <div className={ui.season}>
+            <span>Tekken 8</span>Season 03
+          </div>
+        </header>
+        <FengGuide />
       </div>
     </main>
   );

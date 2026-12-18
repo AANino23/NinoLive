@@ -65,17 +65,17 @@
 .roger h2 + div {
   margin-top: 14px;
 }
-.roger button[aria-label^="Watch Roger"] {
+.roger button[aria-label^="Watch "] {
   border: 1px solid var(--line);
   background: #fff;
   padding: 7px 10px;
 }
-.roger ol button[aria-label^="Watch Roger"] {
+.roger ol button[aria-label^="Watch "] {
   border: 0;
   background: transparent;
   padding: 0;
 }
-.roger button[aria-label^="Watch Roger"]:hover {
+.roger button[aria-label^="Watch "]:hover {
   border-color: var(--red);
 }
 .modes {
@@ -227,7 +227,7 @@
   .roger .search {
     width: 100%;
   }
-  .roger ol button[aria-label^="Watch Roger"] {
+  .roger ol button[aria-label^="Watch "] {
     justify-self: start;
   }
 }
