@@ -42,7 +42,14 @@ const examples = parseMoves(
     ["m", "-15~-13"],
   ].map(([hitLevel, block], i) => ({ command: String(i), hitLevel, block })),
 );
-for (const id of ["feng", "lars", "fahkumram", "kazuya"] as const) {
+for (const id of [
+  "feng",
+  "lars",
+  "fahkumram",
+  "kazuya",
+  "steve",
+  "dragunov",
+] as const) {
   const feng = id === "feng";
   const kit = defence(id);
   const profile = CHARACTER_PROFILES[id];
@@ -68,6 +75,11 @@ for (const id of ["feng", "lars", "fahkumram", "kazuya"] as const) {
   const index = new Map(moves.map((m) => [m.command, m]));
   const ids = new Set(starters.map((s) => s.id));
   function check(command: string) {
+    if (
+      ["u,n", "db,n"].includes(command) ||
+      (id === "dragunov" && command === "db+1")
+    )
+      return;
     if (
       ["guard", "whiff", "parry", "df", "b", "d+1", "FC.d+1"].includes(command)
     )
@@ -112,6 +124,35 @@ for (const id of ["feng", "lars", "fahkumram", "kazuya"] as const) {
       id === "kazuya" ? "ws1,2" : "ws2,4",
     );
   }
+  if (id === "steve" || id === "dragunov") {
+    const { recall } = await import(`../app/${id}/pressure.ts`);
+    assert.equal(recall.length, 12);
+    if (id === "steve") {
+      for (const [character, move] of [
+        ["Nina", "d+4,1"],
+        ["Feng", "1,3"],
+      ] as const) {
+        assert.equal(
+          kit.plans[character].find((p) => p.move === move)?.alternative,
+          "1+2",
+        );
+      }
+      assert.equal(
+        kit.plans.Hwoarang.find((p) => p.move === "d+3,4")?.alternative,
+        "u+2",
+      );
+    } else {
+      const frost = starters.find((s) => s.id === "frost")!;
+      assert(!frost.routes.some((r) => r.steps.some((s) => s.event === "T!")));
+      assert(index.get("ws1+2")?.notes?.includes("+43d (+35)"));
+    }
+    assert.equal(drills.length, 8);
+    assert(starters[0].routes.some((r) => r.label === "Burst → Dash"));
+    assert.equal(
+      kit.punish({ ...examples[5], block: "-16" })?.input,
+      id === "steve" ? "f+1+2,2" : "df+2",
+    );
+  }
   assert.equal(moves.length, index.size);
   assert.equal(starters.length, ids.size);
   for (const group of groups) assert(starters.some((s) => s.group === group));
@@ -136,7 +177,11 @@ for (const id of ["feng", "lars", "fahkumram", "kazuya"] as const) {
         );
       }
       if (events.includes("Heat Dash"))
-        assert(s.group === "Heat" || events.includes("Heat Burst"));
+        assert(
+          s.group === "Heat" ||
+            events.includes("Heat Burst") ||
+            r.label === "Already in Heat",
+        );
       assert(typeof r.ref === "number" || Object.hasOwn(sources, r.ref), s.id);
       if (r.wall !== undefined) assert(walls[r.wall]);
       if (r.finish !== undefined) assert(walls[r.finish]);
@@ -144,6 +189,21 @@ for (const id of ["feng", "lars", "fahkumram", "kazuya"] as const) {
       const contacts = (step: Step) =>
         step.count ??
         step.input.split(",").filter((x) => /[1-4]/.test(x)).length;
+      for (const step of steps)
+        if (step.event === "Cancel" || step.event === "Stance")
+          assert.equal(contacts(step), 0);
+      if (
+        s === starters[0] &&
+        r.label === "Burst → Dash" &&
+        (id === "steve" || id === "dragunov")
+      ) {
+        assert.equal(
+          steps
+            .slice(0, events.indexOf("Heat Burst"))
+            .reduce((n, x) => n + contacts(x), 0),
+          id === "steve" ? 9 : 10,
+        );
+      }
       if (r.ref === 2566)
         assert.equal(
           steps.reduce((n, x) => n + contacts(x), 0),
@@ -158,12 +218,20 @@ for (const id of ["feng", "lars", "fahkumram", "kazuya"] as const) {
         );
     }
   }
-  const first = starters[0];
+  const first =
+    id === "steve" ? starters.find((s) => s.id === "upper")! : starters[0];
   assert(
     sameRoutes(starters, first, first.routes[0]).some(
       (x) =>
         x.other.id ===
-        { feng: "rising", lars: "blue", kazuya: "wind", fahkumram: "lash" }[id],
+        {
+          feng: "rising",
+          lars: "blue",
+          kazuya: "wind",
+          fahkumram: "lash",
+          steve: "fc",
+          dragunov: "ballistic",
+        }[id],
     ),
   );
   assert.equal(walls.length, 8);
@@ -238,69 +306,101 @@ for (const id of ["feng", "lars", "fahkumram", "kazuya"] as const) {
   }
   assert.deepEqual(
     examples.map((m) => kit.punish(m)?.input),
-    id === "fahkumram"
+    id === "steve"
       ? [
           undefined,
-          "1,4",
-          "2,1",
-          "3,1",
-          "b+1",
-          "df+2,3",
-          "b,f+4",
-          "ws4",
-          "ws1,2",
-          "ws2,4",
-          "ws3",
-          "ws3",
-          "3,1",
+          "1,1,2",
+          "2,2",
+          "b+1,2",
+          "1+2",
+          "f+1+2,2",
+          "u+2",
+          "WS.1,2",
+          "WS.2,2",
+          "1+2",
+          "1+2",
+          "FC.df+2",
+          "b+1,2",
         ]
-      : id === "kazuya"
+      : id === "dragunov"
         ? [
             undefined,
-            "1,1,2",
-            "1+2",
-            "db+1,2",
-            "f,n,d,df:2",
-            "f,n,d,df:2",
-            "f,n,d,df:2",
-            "ws4,4",
-            "ws1,2",
-            "ws1,2",
-            "ws1,2",
+            "2,1",
+            "4,1",
+            "4,1",
+            "b+4,3",
+            "df+2",
+            "df+2",
+            "ws1+2",
+            "ws1+2",
+            "ws1+2",
             "ws2",
-            "db+1,2",
+            "ws2",
+            "4,1",
           ]
-        : feng
+        : id === "fahkumram"
           ? [
               undefined,
-              "1,3",
-              "b+4,2",
-              "b+1+2",
-              "b+1+2",
-              "uf+4",
-              "df+3",
-              "ws4",
-              "ws1,3",
-              "ws1,3",
-              "ws3",
-              "FC.df+2",
-              "b+1+2",
-            ]
-          : [
-              undefined,
+              "1,4",
               "2,1",
-              "f+2,4",
-              "f+1+4",
-              "f,n,b+2,1",
-              "f+1+2",
-              "f+1+2",
+              "3,1",
+              "b+1",
+              "df+2,3",
+              "b,f+4",
               "ws4",
-              "ws2,1",
-              "ws2,1",
-              "ws1",
-              "ws1",
-              "f+1+4",
-            ],
+              "ws1,2",
+              "ws2,4",
+              "ws3",
+              "ws3",
+              "3,1",
+            ]
+          : id === "kazuya"
+            ? [
+                undefined,
+                "1,1,2",
+                "1+2",
+                "db+1,2",
+                "f,n,d,df:2",
+                "f,n,d,df:2",
+                "f,n,d,df:2",
+                "ws4,4",
+                "ws1,2",
+                "ws1,2",
+                "ws1,2",
+                "ws2",
+                "db+1,2",
+              ]
+            : feng
+              ? [
+                  undefined,
+                  "1,3",
+                  "b+4,2",
+                  "b+1+2",
+                  "b+1+2",
+                  "uf+4",
+                  "df+3",
+                  "ws4",
+                  "ws1,3",
+                  "ws1,3",
+                  "ws3",
+                  "FC.df+2",
+                  "b+1+2",
+                ]
+              : [
+                  undefined,
+                  "2,1",
+                  "f+2,4",
+                  "f+1+4",
+                  "f,n,b+2,1",
+                  "f+1+2",
+                  "f+1+2",
+                  "ws4",
+                  "ws2,1",
+                  "ws2,1",
+                  "ws1",
+                  "ws1",
+                  "f+1+4",
+                ],
   );
   const launch = findMoves(
     examples,
@@ -314,7 +414,15 @@ for (const id of ["feng", "lars", "fahkumram", "kazuya"] as const) {
   assert.equal(launch.includes(examples[9]), id === "kazuya");
   assert.equal(
     kit.plans.Dragunov.find((p) => p.move === "b+4,2,1")?.reply,
-    id === "kazuya" ? "ws1,2" : id === "lars" ? "ws1" : "ws3",
+    id === "steve"
+      ? "FC.df+2"
+      : id === "dragunov"
+        ? "ws2"
+        : id === "kazuya"
+          ? "ws1,2"
+          : id === "lars"
+            ? "ws1"
+            : "ws3",
   );
   console.log(
     id,
@@ -343,3 +451,5 @@ for (const suffix of ["1", "2", "1+2"]) {
   assert.deepEqual(clipStorageKeys("kazuya", command), [command]);
 }
 assert.deepEqual(clipStorageKeys("bryan", "d,db,b+3"), ["d,db,b+3", "qcb+3"]);
+
+assert.deepEqual(clipStorageKeys("dragunov", "PGR.2"), ["PGR.2", "3+4,2"]);

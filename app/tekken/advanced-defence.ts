@@ -3,7 +3,7 @@ import { blockWindow, type Move, type Window } from "../bryan/defence";
 import type { DefenceKit } from "../bryan/punishment";
 import { CHARACTER_PROFILES } from "./punishment-data";
 
-type Player = "feng" | "lars" | "fahkumram" | "kazuya";
+type Player = "feng" | "lars" | "fahkumram" | "kazuya" | "steve" | "dragunov";
 function answer(id: Player, m: Move): Window | null {
   const w = blockWindow(m);
   if (!w) return null;
@@ -15,6 +15,20 @@ function answer(id: Player, m: Move): Window | null {
       "Stay down and take a crouching jab if close.",
     );
   if (m.crouches) {
+    if (!crouch && id === "steve" && f < 14)
+      return f === 13
+        ? take(
+            "df+1",
+            "Mid check. The Quick Draw highs can miss a crouching recovery.",
+          )
+        : take(
+            "db+1",
+            "Use the crouch jab at close range. The high starter can miss.",
+          );
+    if (!crouch && id === "dragunov" && f < 14)
+      return f >= 12
+        ? take("df+4", "Fast single mid. The standard punish starts high.")
+        : take("db+1", "Try the crouch jab if close. Check reach.");
     if (id === "kazuya" && !crouch && f >= 12)
       return f === 12
         ? take("1+2", "Mid pair at close range.")
@@ -68,44 +82,55 @@ function readings(id: Player) {
   const feng = id === "feng";
   const punish = (f: number, low = false) =>
     answer(id, { block: "-" + f, hitLevel: low ? "l" : "m" } as Move)!.input;
+  const steve = id === "steve",
+    drag = id === "dragunov";
+  const quickRise = steve ? "WS.1" : "ws4";
   const jab = punish(10),
     pair = punish(12),
     shoulder = punish(13),
     bolt = punish(14),
     launch = punish(15),
-    rise = punish(15, true),
+    rise = punish(steve ? 16 : 15, true),
     low = punish(13, true);
   const kaz = id === "kazuya";
   const fahk = id === "fahkumram";
-  const crouchJab = fahk ? "db+1" : "d+1";
+  const crouchJab = fahk || steve || drag ? "db+1" : "d+1";
   const low14 = punish(14, true);
   const stagger = kaz ? "ws2" : rise;
-  const mid = kaz ? "df+4" : fahk ? "3" : feng ? "b+4" : "df+1";
-  const fourteen = kaz
-    ? "Time the electric manually from the first free frame. Use db+1,2 if unsure."
-    : fahk
-      ? "Elbow into the dash uppercut for Garuda, or take uf+3 to engage Heat."
-      : feng
-        ? "Take the shoulder at −14. Save the hopkick for −15."
-        : "Buffer forward and neutral, then back with 2. Finish Blue Bolt with 1. Use the shoulder if the launch timing is uncertain.";
-  const lowNote = kaz
-    ? "Launch with Twin Pistons. Dash in immediately because the flip is spent."
-    : fahk
-      ? "At −13 take the elbow string into Heat. At −14 take ws2,4 into the dash uppercut."
-      : feng
-        ? "Use ws1,3 for Heat. Choose ws1,2 if the high will miss."
-        : "Use the two rising mids. At −15 switch to ws1.";
+  const mid = kaz || drag ? "df+4" : fahk ? "3" : feng ? "b+4" : "df+1";
+  const fourteen = steve
+    ? "Sonic Fang reaches at −14. Stay grounded and take the Heat entry."
+    : drag
+      ? "Use b+4,3 for Heat. At the wall f+4,3 gives the direct splat."
+      : kaz
+        ? "Time the electric manually from the first free frame. Use db+1,2 if unsure."
+        : fahk
+          ? "Elbow into the dash uppercut for Garuda, or take uf+3 to engage Heat."
+          : feng
+            ? "Take the shoulder at −14. Save the hopkick for −15."
+            : "Buffer forward and neutral, then back with 2. Finish Blue Bolt with 1. Use the shoulder if the launch timing is uncertain.";
+  const lowNote = steve
+    ? "At −13, take the rising pair into Lion Heart. At −14 Sonic Fang reaches farther. Hold crouch for the launch at −16."
+    : drag
+      ? "Use the rising tackle for Heat or ws1,3 for a wall splat. Launch with ws2 at −15."
+      : kaz
+        ? "Launch with Twin Pistons. Dash in immediately because the flip is spent."
+        : fahk
+          ? "At −13 take the elbow string into Heat. At −14 take ws2,4 into the dash uppercut."
+          : feng
+            ? "Use ws1,3 for Heat. Choose ws1,2 if the high will miss."
+            : "Use the two rising mids. At −15 switch to ws1.";
   const bears: Record<string, Slot> = {
     "1,1,1": [
       launch,
       undefined,
-      "Wait for the third paw. Launch after the final block at −16. Challenging after one risks eating the full string.",
+      "Wait for the third paw. Punish after the final block at −16. Challenging after one risks eating the full string.",
     ],
     "HBS.b+1+2,1+2": [
       rise,
       launch,
       undefined,
-      "Stand for the mid and launch if you block it close at −15.",
+      "Stand for the mid and punish if you block it close at −15.",
     ],
     "b+2,1": [rise],
     "db+1,2**": [
@@ -175,7 +200,7 @@ function readings(id: Player) {
       "d+4,3": [rise],
       "f,F+4": [
         "guard",
-        "ws4",
+        quickRise,
         undefined,
         "Block the smaller low and take the rising kick.",
       ],
@@ -240,8 +265,8 @@ function readings(id: Player) {
       "4,4": ["whiff", mid],
       "1,2,3": [rise],
       "RLX.4,3": [
-        fahk ? mid : shoulder,
-        kaz ? shoulder : launch,
+        fahk || drag || steve ? mid : shoulder,
+        kaz ? shoulder : steve ? bolt : launch,
         "Hold both kicks, then take the i13 punish. A jab can pass over Relax.",
         "Guard the single launcher. Check the distance before committing to the mid.",
       ],
@@ -259,7 +284,7 @@ function readings(id: Player) {
     },
     Hwoarang: {
       "d+3,4": [
-        "ws4",
+        quickRise,
         launch,
         undefined,
         "His long mid catches ducking. On block, check the distance before launching at −19.",
@@ -288,13 +313,13 @@ function readings(id: Player) {
         undefined,
         "The other mid forces crouch at −14. " + lowNote,
       ],
-      "b+4,4": ["1", "ws4"],
+      "b+4,4": ["1", quickRise],
     },
     Jin: {
       "1,2,3": ["whiff", launch],
       "2,1,4": [
         jab,
-        "ws4",
+        quickRise,
         undefined,
         "When the leg turns over for the low, block and take the rising kick.",
       ],
@@ -310,20 +335,20 @@ function readings(id: Player) {
       "b+2,1": ["whiff", shoulder],
       "1+4,3,1": [
         "1",
-        "ws4",
+        quickRise,
         undefined,
         "Block the low instead and take the rising kick.",
       ],
       "b+3": [
-        feng ? "df+3" : launch,
-        "ws4",
+        feng ? "df+3" : punish(18),
+        quickRise,
         "Punish the single keepout kick only on a stop read. It gives at least 18 frames, but check the distance.",
       ],
     },
     Kazuya: {
       "f,F+3": ["whiff", rise],
       "1,1,2": [
-        launch,
+        punish(17),
         undefined,
         "Guard all three. Launch as soon as you recover from the last punch. A pause after two can bait a late attempt.",
       ],
@@ -342,7 +367,7 @@ function readings(id: Player) {
     Lars: {
       "db+1,3": [
         rise,
-        "ws4",
+        quickRise,
         undefined,
         "If he stops at the first low, use the rising kick immediately.",
       ],
@@ -359,7 +384,7 @@ function readings(id: Player) {
       ws4: ["whiff"],
       "UF+4,3": [
         "1",
-        kaz ? shoulder : launch,
+        kaz ? shoulder : steve ? bolt : launch,
         undefined,
         "On the held flip stop, punish the crouching recovery with a mid if close.",
       ],
@@ -375,7 +400,7 @@ function readings(id: Player) {
     Leo: {
       "b+1,4": ["whiff", jab],
       "uf+2,1": ["whiff", jab],
-      "ws1,4,1": ["parry", "ws4"],
+      "ws1,4,1": ["parry", quickRise],
     },
     Leroy: {
       "2,1,2": [rise, jab],
@@ -404,7 +429,7 @@ function readings(id: Player) {
     },
     Nina: {
       "d+4,1": [
-        "ws4",
+        quickRise,
         rise,
         "Crouch through the jab. The fast rising kick checks a tight sidestep cancel. Use the rising launcher only on a long whiff.",
       ],
@@ -412,7 +437,7 @@ function readings(id: Player) {
       "ub+1": [
         launch,
         undefined,
-        "Pause after your first poke to bait the evasive jump. Block and launch at −16 if in reach.",
+        "Pause after your first poke to bait the evasive jump. Block and punish at −16 if in reach.",
       ],
     },
     Paul: {
@@ -421,7 +446,7 @@ function readings(id: Player) {
         "guard",
         undefined,
         "Check the pushback first. With Paul pinned and no separation, launch with " +
-          launch +
+          punish(17) +
           " at −17. At tip range, dash up behind guard.",
       ],
       "d+4": [stagger, launch],
@@ -446,7 +471,7 @@ function readings(id: Player) {
       "b+1,1,3,3": [
         mid,
         jab,
-        "Check after the first kick with your quick mid. If you waited, block the final kick and launch it instead.",
+        "Check after the first kick with your quick mid. If you waited, block and punish the final kick instead.",
       ],
     },
     "Roger Jr.": {
@@ -503,6 +528,58 @@ function readings(id: Player) {
       "MNT.1": ["whiff"],
     },
   };
+  // A ducked high gives a whiff window. A blocked −15 low is one frame short of Steve’s FC launcher.
+  if (steve) {
+    slots.Bryan["qcb+3"][1] = rise;
+    slots.Asuka["b+4,2,3"][2] =
+      "Guard the last kick. At −16 take Shotgun up close. Use Sonic Fang at range.";
+    slots.Jin["1,2,3"][3] =
+      "Guard the faster punch finish and take Shotgun at −16. Save the step for the kick.";
+    slots.Feng["1,3"][1] = low14;
+    slots.Feng["1,3"][3] =
+      "The sliding low is −15. Use Sonic Fang from crouch. Finishing Blow needs another frame.";
+    slots.Nina["d+4,1"][1] = low14;
+    slots.Nina["d+4,1"][3] =
+      "On a read that she stops at the low, punish at −15 with Sonic Fang. If she adds the jab, stay down until it passes.";
+    slots.Hwoarang["d+3,4"][1] = punish(19);
+    slots.Paul["d+4"][1] = punish(17);
+    slots.Alisa["b+3+4"][1] = punish(17);
+    slots["Jack-8"]["df+2"][1] = punish(17);
+    slots.Law["UF+4,3"][1] = punish(17);
+    slots.Victor["IAI.1,2,2"][3] =
+      "On a hard read that he stops, launch at −19 with up and 2. If you guard all three, stay crouched for Finishing Blow.";
+    slots["Roger Jr."]["db+4"][2] =
+      "The first kick is mid. Guard standing and watch for the next kick. Punish only on a stop read.";
+    slots.Lars["db+4"][3] =
+      "Stand through both mid kicks and punish the last at −15 with Shotgun.";
+    slots.Alisa["b+3+4"][0] = "u+2";
+    slots.Lee["1,3:3:3"][0] = "u+2";
+    slots.Lili["d+3+4"][0] = "u+2";
+    slots.King["f+2,1"][3] =
+      "The other route is three mids. Guard all three and take Shotgun at −15.";
+    slots.Paul["qcf+2"][2] =
+      "With Paul pinned and no pushback, use u+2 at −17. If he slides back, use Sonic Fang only if it reaches.";
+    slots.Kazuya["1,1,2"][2] =
+      "Wait for the final mid. At −17 launch with straight up and 2. Do not use up-forward.";
+    slots.Dragunov["b+4,2,1"][2] =
+      "Guard both mids. Duck the last high and stay down for Finishing Blow. If he stops early, block the next exchange.";
+  }
+  if (drag) {
+    slots.Dragunov["b+4,2,1"][2] =
+      "Stand through the mids and duck the high. Rise with 2 when the arm has passed. If he cancels into Sneak, keep guarding.";
+  }
+  const adapt = (text: string) => {
+    if (!steve && !drag) return text;
+    const common = text
+      .replaceAll("i12 pair", "i12 punish")
+      .replaceAll("jab pair", "jab punish")
+      .replaceAll("i13 pair", "i13 punish");
+    return steve
+      ? common
+          .replaceAll("rising kick", "rising punch")
+          .replaceAll("rising launcher", "full crouch launcher")
+      : common;
+  };
   return Object.fromEntries(
     (Object.keys(plans) as Fighter[]).map((f) => [
       f,
@@ -517,14 +594,118 @@ function readings(id: Player) {
           ...pattern,
           reply,
           alternative,
-          timing,
-          change,
+          timing: adapt(timing),
+          change: adapt(change),
         } satisfies Read;
       }),
     ]),
   ) as DefenceKit["plans"];
 }
 export function defence(id: Player): DefenceKit {
+  if (id === "steve")
+    return {
+      id,
+      slug: id,
+      player: "Steve",
+      punish: (m) => answer(id, m),
+      plans: readings(id),
+      launch: {
+        "u+2": "upper",
+        "FC.df+2": "fc",
+        "uf+2": "hammer",
+        parry: "parry",
+      },
+      followUp: {
+        "1+2": ["fang", "In Heat"],
+        "b+2": ["bomb", "Follow-up"],
+        "d,df,f+1": ["rocket", "In Heat"],
+      },
+      whiff: ["1+2", "u+2"],
+      source: "https://wavu.wiki/t/Steve_punishers",
+      extra: [
+        [
+          "2,1",
+          "i12 · stance",
+          "Hold forward for Peekaboo at +13 guard advantage or back for Flicker at +14. They can still block.",
+        ],
+        [
+          "df+1",
+          "i13 · mid",
+          "Against a low recovery use the mid. Both Quick Draw punches are high.",
+        ],
+        [
+          "d,df,f+1",
+          "Heat · buffered motion",
+          "Prepare the quarter circle during recovery and hold forward on hit. Use the standing uppercut when you have a full −17 window.",
+        ],
+        [
+          "b+2",
+          "i17 · mid stun",
+          "Take Sonic Fang immediately after the body punch. Use the uppercut to carry instead.",
+        ],
+        [
+          "WS.1",
+          "Slide float",
+          "One rising punch keeps them airborne. The second punch ends the pickup.",
+        ],
+      ],
+    };
+  if (id === "dragunov")
+    return {
+      id,
+      slug: id,
+      player: "Dragunov",
+      punish: (m) => answer(id, m),
+      plans: readings(id),
+      launch: {
+        "df+2": "scimitar",
+        ws2: "ballistic",
+        "uf,n,4": "hop",
+        "SNK.2": "elbow",
+        "SNK.1": "cocked",
+        parry: "parry",
+      },
+      followUp: {
+        "b+4,3": ["slash", "In Heat"],
+        "ws1+2": ["frost", "In Heat"],
+        "uf+1": ["eye", "Crouch throw"],
+        "f+3,1+2": ["blizzard", "In Heat"],
+      },
+      whiff: ["df+2", "SNK.1"],
+      source: "https://wavu.wiki/t/Dragunov_punishers",
+      extra: [
+        [
+          "df+4",
+          "i12 · crouching target",
+          "Mid when the high pair would pass over a crouching recovery.",
+        ],
+        [
+          "ws1,3",
+          "i12 · near wall",
+          "Two rising mids for the splat. Use the tackle if you want Heat or need reach.",
+        ],
+        [
+          "f+4,3",
+          "i14 · damage",
+          "Use for damage and wall splat. If Tornado is free, take the running knee.",
+        ],
+        [
+          "uf+1",
+          "i14 · high",
+          "Take the crouch throw on a close upright hit. Avoid this against a crouching recovery.",
+        ],
+        [
+          "f+3,1+2",
+          "i20 · reach",
+          "Use the advancing mids on a long recovery. In Heat, hold forward and convert.",
+        ],
+        [
+          "uf,n,4",
+          "Big stagger",
+          "Release up-forward to neutral before 4. At a normal launch window stick with the two uppercuts.",
+        ],
+      ],
+    };
   if (id === "fahkumram")
     return {
       id,

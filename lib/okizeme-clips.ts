@@ -128,9 +128,10 @@ export async function resolveOkizemeMove(
   return best ?? null;
 }
 
-// Keep this alias specific to Feng. Mishima crouch dashes use another motion.
+// Some recordings are stored under the full motion instead of the stance.
 export function clipStorageKeys(character: string, move: string) {
   const keys = new Set([move]);
+  if(character==="dragunov" && /^PGR\.(2|3|1\+2)$/.test(move)) keys.add(move.replace(/^PGR\./,"3+4,"));
   if (character === "feng" && /^CD\.(?:1|2|1\+2)$/.test(move)) {
     keys.add(move.replace(/^CD\./, "qcf+"));
   }

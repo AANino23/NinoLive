@@ -35,7 +35,7 @@ type Read = Omit<BryanRead, "reply" | "alternative"> & {
   alternative?: string;
 };
 export type DefenceKit = {
-  id: "bryan" | "roger" | "feng" | "lars" | "fahkumram" | "kazuya";
+  id: "bryan" | "roger" | "feng" | "lars" | "fahkumram" | "kazuya" | "steve" | "dragunov";
   slug: string;
   player: string;
   punish: typeof punish;
@@ -132,7 +132,7 @@ function Clip({
   const text = label ?? (own ? ctx.kit.player : ctx.name) + " · " + input;
   const id = "defence-" + slug + "-" + input;
   // Generic crouch jabs are not listed as standalone character clips.
-  if (own && ["d+1", "FC.d+1"].includes(input))
+  if (own && (["d+1", "FC.d+1"].includes(input) || (input==="db+1" && slug==="dragunov")))
     return <Command input={input} />;
   return (
     <button

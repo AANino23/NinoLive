@@ -62,31 +62,20 @@ export const CHARACTER_PROFILES: Record<GuideCharacterId, CharacterPunishProfile
   },
   steve: {
     displayName: "Steve",
-    whiffPunish: "u+2 / qcf+1",
+    whiffPunish: "1+2 / u+2",
     ladder: [
-      { frames: "i10", move: "1,2", note: "Fastest block punish." },
-      { frames: "i13", move: "b+1", note: "i13 high. Keeps your turn, no reward beyond frames." },
-      {
-        frames: "i14",
-        move: "1+2",
-        note: "Sonic Fang. Small float for a mini-combo — better reward than b+1 from -14.",
-      },
-      {
-        frames: "i17",
-        move: "u+2",
-        launch: true,
-        note: "Dreadnought Uppercut. Steve's real launch punish; take it from -17 up.",
-      },
+      { frames: "i10", move: "1,1,2", note: "Three highs. Take +4 standing, or enter Ducking for +8 and watch for a jab." },
+      { frames: "i12", move: "2,2", note: "29 damage and +6. For a stance choice use 2,1 into Peekaboo or Flicker." },
+      { frames: "i13", move: "b+1,2", note: "Both highs into Lion Heart at +8. A block punish is a normal hit, so finish the string." },
+      { frames: "i14", move: "1+2", note: "Sonic Fang. Two mids with reach and a Heat entry. In Heat, hold forward for a short Dash finish." },
+      { frames: "i15", move: "f+1+2,2", note: "Shotgun for 42 damage and knockdown. Use Sonic Fang when there is pushback." },
+      { frames: "i17", move: "u+2", launch: true, note: "Up and 2 together. Keep forward out of the input to get the i17 launch." },
     ],
     crouchLadder: [
-      { frames: "i11", move: "ws1", note: "Fastest option after blocking a low." },
-      { frames: "i13", move: "ws2", note: "Slightly more damage than ws1 from -13." },
-      {
-        frames: "i16",
-        move: "FC.df+2",
-        launch: true,
-        note: "Finishing Blow out of full crouch — full combo on any low that is -16 or worse.",
-      },
+      { frames: "i11", move: "WS.1,2", note: "Two rising mids. Finish without delay and take +3 against crouch." },
+      { frames: "i13", move: "WS.2,2", note: "Nighthawk takes you into Lion Heart at +11. Hold back on the second punch to stay out at +7." },
+      { frames: "i14", move: "1+2", note: "Sonic Fang for reach or Heat. Keep the rising pair for Lion Heart pressure." },
+      { frames: "i16", move: "FC.df+2", launch: true, note: "Stay crouched and press df+2. Standing up first gives Crescent Hook and loses the launch." },
     ],
   },
   feng: {
@@ -135,21 +124,21 @@ export const CHARACTER_PROFILES: Record<GuideCharacterId, CharacterPunishProfile
       },
     ],
   },
-  // Reviewed against https://tekkendocs.com/t8/dragunov on 2026-09-22.
+  // https://wavu.wiki/t/Dragunov_punishers · https://tekkendocs.com/t8/dragunov
   // df+1,4 is natural on counter hit only; it is not a guaranteed i13 punish.
   dragunov: {
     displayName: "Dragunov",
     whiffPunish: "df+2 / SNK.1",
     ladder: [
-      { frames: "i10", move: "2,1", note: "Reliable jab punish; 1,3 is a reach alternative." },
-      { frames: "i12", move: "4,1", note: "Natural hit string; check reach and standing recovery." },
-      { frames: "i14", move: "b+4,3", note: "Heat Engager; use without delaying the high follow-up." },
-      { frames: "i15", move: "df+2", launch: true, note: "Mid launcher; confirm range before committing." },
+      { frames: "i10", move: "2,1", note: "Take +8 or hold down-forward for Sneak at +10. Both punches are high." },
+      { frames: "i12", move: "4,1", note: "High pair, +8 on hit. Use the fast mid df+4 against a low recovery." },
+      { frames: "i14", move: "b+4,3", note: "Mid into high Heat Engager. Take f+4,3 instead for raw damage or a wall splat." },
+      { frames: "i15", move: "df+2", launch: true, note: "Launch with the mid. If the punish catches them side-on, flip early after 4,1." },
     ],
     crouchLadder: [
       { frames: "i11", move: "ws4", note: "Fast crouching punish." },
-      { frames: "i12", move: "ws1+2", note: "Heat Engager. During Heat, a successful Heat Dash enables a combo; not an unconditional launcher." },
-      { frames: "i15", move: "ws2", launch: true, note: "Crouching launcher; check reach." },
+      { frames: "i12", move: "ws1+2", note: "Frost Tackle for range and Heat. The Dash gives a short knockdown. Use ws1,3 to splat without engaging." },
+      { frames: "i15", move: "ws2", launch: true, note: "Full rising launch. Use one ws4 instead if the slide leaves them airborne." },
     ],
   },
   fahkumram: {

@@ -10,7 +10,7 @@ const sections = [
     title: "Steve",
     href: "/steve",
     description:
-      "Study Steve Fox in Tekken 8 with dojo drills, game-plan notes, and embedded move clips.",
+      "Confirm Steve’s counter hits, practise Flicker and Ducking cancels, and choose a wall finish or Lion Heart mix.",
   },
   {
     title: "Fahkumram",
@@ -22,7 +22,7 @@ const sections = [
     title: "Dragunov",
     href: "/dragunov",
     description:
-      "Study Sergei Dragunov in Tekken 8 with plus-frame drills, Sneak mix notes, matchup reminders, and embedded move clips.",
+      "Convert Dragunov’s running counter hits, cancel Sneak for wall carry and turn a wall splat into Pigeon Roll pressure.",
   },
   {
     title: "Ling Xiaoyu",

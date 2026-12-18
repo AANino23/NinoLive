@@ -79,6 +79,8 @@ function Icon({ input, small = false }: { input: string; small?: boolean }) {
 // A stance entry can have footage even without hit data. Air throws and
 // the automatic Clouds parry have no standalone recording in the feed.
 const filmedEntries: Record<string, string[]> = {
+  steve: ["f+3", "b+3+4", "f+3+4", "3", "4", "ub+3", "b+3", "3+4", "H.df+3+4"],
+  dragunov: ["3+4"],
   feng: ["b+3+4", "f+3+4", "b+3~4"],
   lars: ["f+3", "DEN.B", "SEN.D"],
 };
@@ -694,6 +696,7 @@ function MoveList({ watch, choose }: { watch: Watch; choose: Choose }) {
     "Heat",
     "Throws",
     "Launchers",
+    ...(kit.id === "steve" ? ["LNH", "Weave"] : []),
   ];
   const clean = (s: string) => s.toLowerCase().replace(/[ .,\+]/g, "");
   const results = moves
@@ -706,6 +709,14 @@ function MoveList({ watch, choose }: { watch: Watch; choose: Choose }) {
       )
         return false;
       if (role === 1) return !!key;
+      if (roles[role] === "Weave") return /^(LWV|RWV|SWY)\./.test(m.command);
+      if (roles[role] === "LNH")
+        return m.command.includes("LNH.") || !!m.notes?.includes("LNH");
+      if (roles[role] === "DCK")
+        return /^(?:H\.)?(?:DCK|EXD)\./.test(m.command);
+      if (roles[role] === "Rising") return /^(?:ws|FC\.)/.test(m.command);
+      if (roles[role] === "Roll") return /^(PGR|Tackle)\./.test(m.command);
+
       if (roles[role] === "Charged") return m.command.includes("*");
       if (roles[role] === "Crouch dash") return m.command.includes("f,n,");
       if (roles[role] === "While rising") return m.command.startsWith("ws");
@@ -717,7 +728,8 @@ function MoveList({ watch, choose }: { watch: Watch; choose: Choose }) {
         return (
           /^(BOB|H|DVK)\./.test(m.command) || m.notes?.includes("Heat Engager")
         );
-      if (role === 6) return !!m.hitLevel?.split(/,\s*/).includes("t");
+      if (role === 6)
+        return !!m.hitLevel && /(?:^|[, (])th?(?=$|[, )])/.test(m.hitLevel);
       if (role === 7)
         return starters.some((x) => clipCommand(x.opener.input) === m.command);
       return true;
@@ -816,8 +828,79 @@ function MoveList({ watch, choose }: { watch: Watch; choose: Choose }) {
   );
 }
 
+function Recall({ cards }: { cards: NonNullable<Guide["recall"]> }) {
+  const [index, set] = useState(0);
+  const [revealed, show] = useState(false);
+  const [answers, mark] = useState<Record<number, boolean>>({});
+  const [reviewOnly, review] = useState(false);
+  const missed = cards.map((_, i) => i).filter((i) => answers[i] === false);
+  const count = reviewOnly ? missed.length : cards.length;
+  const position = index % Math.max(count, 1);
+  const key = reviewOnly ? missed[position] : position;
+  const card = cards[key];
+  const next = (ok: boolean) => {
+    mark({ ...answers, [key]: ok });
+    show(false);
+    if (!reviewOnly || !ok) set(index + 1);
+  };
+  return (
+    <section aria-label="Recall practice">
+      <div className={ui.kicker}>
+        Recall · {Object.keys(answers).length} / {cards.length} reviewed
+      </div>
+      {card ? (
+        <div aria-live="polite">
+          <h3>
+            {card.topic} · {position + 1}/{count}
+          </h3>
+          <p>{card.question}</p>
+          {revealed ? (
+            <>
+              <p className={ui.advice}>{card.answer}</p>
+              <div className={ui.options}>
+                <button onClick={() => next(false)}>Revisit this</button>
+                <button onClick={() => next(true)}>Got it · next</button>
+              </div>
+            </>
+          ) : (
+            <button className={ui.link} onClick={() => show(true)}>
+              Reveal answer →
+            </button>
+          )}
+        </div>
+      ) : (
+        <p>No missed cards left.</p>
+      )}
+      <div className={ui.inline}>
+        <button
+          className={ui.link}
+          onClick={() => {
+            review(!reviewOnly);
+            set(0);
+            show(false);
+          }}
+        >
+          {reviewOnly
+            ? "Show all cards"
+            : "Practise missed cards (" + missed.length + ")"}
+        </button>
+        <button
+          className={ui.link}
+          onClick={() => {
+            review(false);
+            mark({});
+            set(0);
+            show(false);
+          }}
+        >
+          Restart
+        </button>
+      </div>
+    </section>
+  );
+}
 function Practice({ watch }: { watch: Watch }) {
-  const { kit, drills } = useGuide();
+  const { kit, drills, recall } = useGuide();
   const noteKey = "ninolive." + kit.id + ".practice-note.v1";
   const [completed, tick] = useState<string[]>([]);
   const [note, edit] = useState("");
@@ -887,6 +970,11 @@ function Practice({ watch }: { watch: Watch }) {
           />
           Completed this session
         </label>
+        {recall && (
+          <div className={ui.next}>
+            <Recall cards={recall} />
+          </div>
+        )}
         <div className={ui.next}>
           <h3>Next-session note</h3>
           <textarea
@@ -931,7 +1019,11 @@ function GuideBody() {
   const [starter, start] = useState(starters[0]);
   const [variant, setVariant] = useState(0);
   const [finish, setFinish] = useState(0);
-  const [opponent, change] = useState("Dragunov");
+  const [opponent, change] = useState(
+    () =>
+      roster.find((name) => getMatchupDataName(name) === "Dragunov") ??
+      roster[0],
+  );
   const [clip, setClip] = useState<GuideActiveClip | null>(null);
   const [practised, setPractised] = useState(false);
   const clear = () => setClip(null);

@@ -110,6 +110,8 @@ const stanceLabels = new Set([
   "STC",
   "LIB",
   "LNH",
+  "LWV",
+  "SWY",
   "MNT",
   "NSS",
   "PAB",

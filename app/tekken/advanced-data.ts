@@ -5,6 +5,8 @@ export type Step = {
   input: string;
   cue: string;
   event?:
+    | "Stance"
+    | "Cancel"
     | "T!"
     | "W!"
     | "Heat Burst"
@@ -60,7 +62,7 @@ export type Guide = {
   ) => [video: string, start: number, subject: string];
   kit: DefenceKit;
   roster: string[];
-  accent: "indigo" | "teal" | "amber";
+  accent: "indigo" | "teal" | "amber" | "sky" | "rose";
   stances: [string, string, string];
   key: string;
   starters: Starter[];
@@ -84,6 +86,7 @@ export type Guide = {
     notes: string | null;
   }[];
   checked: string;
+  recall?: { topic: string; question: string; answer: string }[];
   tools: { move: string; role: string; use: string; risk?: string }[];
   drills: {
     title: string;
@@ -123,11 +126,13 @@ export const drill = (
   pass: string,
 ) => ({ title, minutes: minutes + " min", moves, task, pass });
 export const clipCommand = (input: string) =>
-  input === "f,n,df:2"
-    ? "f,n,d,df:2"
-    : input === "CD.3"
-      ? "f,n,d,df+3"
-      : input.replace(/~(DF|UF|D|F|B)$/, "");
+  input === "FC.df+1:4"
+    ? "FC.df+1,4"
+    : input === "f,n,df:2"
+      ? "f,n,d,df:2"
+      : input === "CD.3"
+        ? "f,n,d,df+3"
+        : input.replace(/~(DF|UF|D|F|B)$/, "");
 export function sameRoutes(starters: Starter[], starter: Starter, r: Route) {
   return starters.flatMap((other) => {
     if (other === starter || r.opener) return [];
