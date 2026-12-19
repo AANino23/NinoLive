@@ -206,28 +206,23 @@ export const CHARACTER_PROFILES: Record<GuideCharacterId, CharacterPunishProfile
       { frames: "i15", move: "ws3", launch: true, note: "Launches any low that is -15 or worse." },
     ],
   },
+  // okizeme.gg/api/alisa and wavu.wiki/t/Alisa_punishers, checked 2026-12-19.
   alisa: {
     displayName: "Alisa",
-    whiffPunish: "uf+2 / db+2",
+    whiffPunish: "b+4,4 / uf+4,4",
     ladder: [
-      { frames: "i10", move: "1,2", note: "Typing Combo jab punish. No launch." },
-      { frames: "i14", move: "f+1+2", note: "Overflow. Good damage from -14, no launch." },
-      {
-        frames: "i16",
-        move: "df+2",
-        launch: true,
-        note: "Pickup hopkick. Full launch from -16.",
-      },
-      {
-        frames: "i18",
-        move: "db+2",
-        launch: true,
-        note: "Big launcher for -18 punishes.",
-      },
+      { frames: "i10", move: "1,2", note: "Two highs that jail, +8 on hit. Take 1,1 instead to shift into DES with 1+2." },
+      { frames: "i12", move: "2,2", note: "High pair. Knocks down at +15a and splats at the wall. Use df+4 if they recover crouching." },
+      { frames: "i13", move: "3,2", note: "Mid into high Heat Engager. Hold the Heat Dash only when you want to spend it. Only the first hit reaches a crouching recovery." },
+      { frames: "i14", move: "f+1+2", note: "Mid, +14g and they recover crouching. Add 3 or 4 for SBT, or f+3 / f+4 for DBT." },
+      { frames: "i15", move: "uf+4,4", launch: true, note: "Inbound Kick. Mid launch that also catches a crouching recovery. Input the second 4 promptly." },
+      { frames: "i18", move: "b+3+4", launch: true, note: "Tornado launch for −18 and worse. Keep uf+4,4 for −15 to −17 windows." },
     ],
     crouchLadder: [
-      { frames: "i11", move: "ws4", note: "Key Smash. Fastest while-standing option." },
-      { frames: "i17", move: "ws2", launch: true, note: "Digital Lift from crouch at -17." },
+      { frames: "i11", move: "ws4", note: "Key Smash. Fast rising mid at +6. The safest reply to small lows." },
+      { frames: "i13", move: "ws1,2", note: "Rising mid into high, +6. The high can miss an opponent still crouching. Take ws4 then." },
+      { frames: "i15", move: "uf+4,4", launch: true, note: "Rise straight into Inbound Kick. Digital Lift needs two more frames." },
+      { frames: "i17", move: "ws2", launch: true, note: "Digital Lift. Tornado launch from crouch. Hold 3 or 4 for SBT on a whiff check." },
     ],
   },
   // Standing and crouching windows from Wavu punishers and the move lists.
@@ -587,8 +582,9 @@ const OPPONENT_MOVES: Record<string, OpponentPunishableMove[]> = {
   Zafina: [
     { move: "WR.f+4 (Tarantula Dive)", minus: 36, crouching: true, note: "Running low dive, -36 at its safest. Blocking it is a free round." },
     { move: "MNT.4,3 (Neti)", minus: 30, note: "Mantis mid ender. Block both hits, then launch." },
-    { move: "FC.df+3 (Spinning Sweep)", minus: 26, crouching: true, note: "Crouching sweep; punish from crouch." },
-    { move: "SCR.4 (Spinning Sappara)", minus: 18, note: "Scarecrow mid. Free launch on block." },
+    { move: "d+3+4", minus: 37, crouching: true, note: "Harpoon Sweep. Block low and launch from crouch." },
+    { move: "b+4,4", minus: 37, note: "Long-range kick pair. Wait for the second kick, then dash in and launch." },
+    { move: "DBT.f+2,2", minus: 33, note: "Boot low into mid. Block the low, stand for the mid, then launch." },
   ],
 };
 

@@ -2,32 +2,39 @@ import type { OpponentPunishableMove } from "./punishment-data";
 
 /** Extra minus-on-block entries merged into every matchup punish chart. */
 export const EXTRA_OPPONENT_PUNISHES: Record<string, OpponentPunishableMove[]> = {
+  // okizeme.gg/api/alisa block frames, checked 2026-12-19.
   "Alisa": [
     {
-      "move": "df+2",
-      "minus": 15,
-      "note": "Hopkick. Block and launch — her default reach tool."
+      "move": "b+3+4",
+      "minus": 17,
+      "note": "Low-crushing Tornado kick. Block it standing and launch."
     },
     {
-      "move": "b+3 (Boot)",
-      "minus": 14,
-      "note": "Backdash punisher. Do not chase her with dashing highs."
-    },
-    {
-      "move": "DES.2",
-      "minus": 14,
-      "note": "Chainsaw swing. Stand block, then jab interrupt or punish."
-    },
-    {
-      "move": "f+2",
+      "move": "b+1,1+2",
       "minus": 16,
-      "note": "Committed mid from destruct form approach."
+      "note": "Gadget Found. The last hit only combos on counter hit. Block it all and launch."
+    },
+    {
+      "move": "DES.f+1+2,1+2",
+      "minus": 53,
+      "note": "Hertz Blade Diablo. Guard every saw hit, then take your biggest launch."
+    },
+    {
+      "move": "DES.d+1",
+      "minus": 13,
+      "crouching": true,
+      "note": "Chainsaw low. Block low through every hit and punish from crouch."
+    },
+    {
+      "move": "uf+4,4",
+      "minus": 13,
+      "note": "Her i15 launcher. Punish at −13 if both kicks were blocked."
     },
     {
       "move": "d+4",
-      "minus": 14,
+      "minus": 12,
       "crouching": true,
-      "note": "Fast low in chainsaw flow — punish from crouch."
+      "note": "Quick low. Stay crouched and use your fastest rising punish."
     }
   ],
   "Anna": [

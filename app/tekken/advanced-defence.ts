@@ -11,7 +11,8 @@ type Player =
   | "steve"
   | "dragunov"
   | "law"
-  | "shaheen";
+  | "shaheen"
+  | "alisa";
 function answer(id: Player, m: Move): Window | null {
   // A blocked slide floats instead of giving a grounded launch.
   if (
@@ -55,6 +56,28 @@ function answer(id: Player, m: Move): Window | null {
         return take(
           id === "law" ? "b+4" : "df+4,1",
           "Use the mid option against low recovery.",
+        );
+    }
+    if (id === "alisa") {
+      if (!crouch && f < 12)
+        return take(
+          "d+1",
+          "Every i10 option is high. Use a crouch jab only if they are close.",
+        );
+      if (!crouch && f === 12)
+        return take(
+          "df+4",
+          "Fast single mid at +4c. The 2,2 pair would pass over them.",
+        );
+      if (!crouch && f === 13)
+        return take(
+          "df+1",
+          "Single mid at +5c. Only the first hit of 3,2 would reach.",
+        );
+      if (crouch && f >= 13 && f < 15)
+        return take(
+          "ws4",
+          "The high second hit of ws1,2 can miss. Take Key Smash instead.",
         );
     }
     if (!crouch && id === "steve" && f < 14)
@@ -127,7 +150,8 @@ function readings(id: Player) {
   const steve = id === "steve",
     drag = id === "dragunov";
   const law = id === "law",
-    shaheen = id === "shaheen";
+    shaheen = id === "shaheen",
+    alisa = id === "alisa";
   const quickRise = steve ? "WS.1" : "ws4";
   const jab = punish(10),
     pair = punish(12),
@@ -142,7 +166,9 @@ function readings(id: Player) {
   const low14 = punish(14, true);
   const stagger = kaz ? "ws2" : rise;
   const mid = kaz || drag ? "df+4" : fahk ? "3" : feng ? "b+4" : "df+1";
-  const fourteen = law
+  const fourteen = alisa
+    ? "Take f+1+2 at −14. It is a mid, so it still hits if they recover crouching."
+    : law
     ? "Use 3+4,4 at close range. At the tip, check whether the first kick is too late."
     : shaheen
       ? "Take db+2,1 for Heat, or df+4,3 for the splat."
@@ -157,7 +183,9 @@ function readings(id: Player) {
               : feng
                 ? "Take the shoulder at −14. Save the hopkick for −15."
                 : "Buffer forward and neutral, then back with 2. Finish Blue Bolt with 1. Use the shoulder if the launch timing is uncertain.";
-  const lowNote = law
+  const lowNote = alisa
+    ? "Use ws1,2 at −13, rise into uf+4,4 at −15 and ws2 at −17."
+    : law
     ? "Use ws1,2 at −13. Switch to ws2 at −15."
     : shaheen
       ? "Use ws3,3 at −13, hopkick at −15 and ws2 at −16."
@@ -317,7 +345,7 @@ function readings(id: Player) {
       "4,4": ["whiff", mid],
       "1,2,3": [rise],
       "RLX.4,3": [
-        law || shaheen || fahk || drag || steve ? mid : shoulder,
+        law || shaheen || fahk || drag || steve || alisa ? mid : shoulder,
         kaz ? shoulder : steve ? bolt : launch,
         "Hold both kicks, then take the i13 punish. A jab can pass over Relax.",
         "Guard the single launcher. Check the distance before committing to the mid.",
@@ -636,8 +664,18 @@ function readings(id: Player) {
       slots.Bryan["qcb+3"][1] = "ws2";
     }
   }
+  if (alisa) {
+    slots.Alisa["b+3+4"][2] =
+      "Wait for both kicks. At −17 rise into uf+4,4 from your standing guard. Dash in first if the pushback leaves her out of reach.";
+    slots.Paul["qcf+2"][2] =
+      "With Paul pinned, launch with b+3+4 at −17. If he slides away, dash and guard instead of throwing the kick at air.";
+    slots.Dragunov["b+4,2,1"][2] =
+      "Stand through the mids and duck the final high. Rise into uf+4,4 as the arm passes. If he enters Sneak, keep guarding.";
+    slots.Shaheen["d+3"][2] =
+      "From the low into Stealth Step he has +4. Block the plain low for −14 and take ws1,2. Do not jab into his stance high.";
+  }
   const adapt = (text: string) => {
-    if (!steve && !drag && !law && !shaheen) return text;
+    if (!steve && !drag && !law && !shaheen && !alisa) return text;
     const common = text
       .replaceAll("i12 pair", "i12 punish")
       .replaceAll("jab pair", "jab punish")
@@ -762,6 +800,54 @@ export function defence(id: Player): DefenceKit {
           ],
     };
   }
+  if (id === "alisa")
+    return {
+      id,
+      slug: id,
+      player: "Alisa",
+      punish: (m) => answer(id, m),
+      plans: readings(id),
+      launch: {
+        "uf+4,4": "inbound",
+        "b+3+4": "tornado",
+        ws2: "lift",
+        parry: "parry",
+      },
+      followUp: {
+        "f+2,1": ["session", "In Heat"],
+        "f+3,2": ["access", "DES follow-up"],
+        "b+4,4": ["kicks", "Boot follow-up"],
+      },
+      whiff: ["b+4,4", "uf+4,4"],
+      source: "https://wavu.wiki/t/Alisa_punishers",
+      extra: [
+        [
+          "1,1",
+          "i10 · DES",
+          "Two highs, +5 on hit. Add 1+2 to enter Destructive Form and keep the turn.",
+        ],
+        [
+          "df+4",
+          "i12 · crouching target",
+          "Single mid at +4c. Use it when the 2,2 pair would pass over a low recovery.",
+        ],
+        [
+          "f+3,2",
+          "i14 · knockdown",
+          "Two highs for +39d. Take this over f+1+2 against a standing recovery when you want oki.",
+        ],
+        [
+          "df+2",
+          "i16 · standing only",
+          "Launches a standing target. Against a crouching recovery it gives only +7 without counter hit.",
+        ],
+        [
+          "b+4,4",
+          "Whiff · long range",
+          "The farthest whiff punish. On a normal hit add 3 or 4 for SBT and confirm the guaranteed follow-up.",
+        ],
+      ],
+    };
   if (id === "steve")
     return {
       id,

@@ -62,7 +62,7 @@ export type Guide = {
   ) => [video: string, start: number, subject: string];
   kit: DefenceKit;
   roster: string[];
-  accent: "indigo" | "teal" | "amber" | "sky" | "rose";
+  accent: "indigo" | "teal" | "amber" | "sky" | "rose" | "fuchsia";
   stances: [string, string, string];
   key: string;
   starters: Starter[];

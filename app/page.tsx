@@ -9,6 +9,12 @@ export const metadata: Metadata = {
 
 const sections = [
   {
+    title: "Alisa",
+    href: "/alisa",
+    description:
+      "Route Alisa’s launches and Heat Dash, run chainsaw and boot pressure, and pick the right wall finish and punish for each opponent.",
+  },
+  {
     title: "Roger Jr.",
     href: "/roger",
     description: "Pick a launcher, time the Heat Burst and adapt to the wall. Explore Roger’s stance pressure, throw mix-ups and matchup drills.",
@@ -54,12 +60,6 @@ const sections = [
     href: "/kazuya",
     description:
       "Pick an electric or Twin Pistons route, judge wall distance and run Kazuya’s wavedash mix after the knockdown.",
-  },
-  {
-    title: "Alisa",
-    href: "/alisa",
-    description:
-      "Study Alisa in Tekken 8 with destructive-form drills, boot mobility notes, matchup reminders, and embedded move clips.",
   },
   {
     title: "Law",

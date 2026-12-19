@@ -51,6 +51,7 @@ for (const id of [
   "dragunov",
   "law",
   "shaheen",
+  "alisa",
 ] as const) {
   const feng = id === "feng";
   const kit = defence(id);
@@ -235,6 +236,7 @@ for (const id of [
           dragunov: "ballistic",
           law: "hop",
           shaheen: "hop",
+          alisa: "pickup",
         }[id],
     ),
   );
@@ -308,6 +310,48 @@ for (const id of [
       );
     }
   }
+  if (id === "alisa") {
+    const { recall } = await import(`../app/${id}/pressure.ts`);
+    assert.equal(recall.length, 12);
+    assert.equal(drills.length, 8);
+    // Her standard ender spends Tornado on Brute Force Attack and shifts into Dual Boot.
+    const [first] = starters[0].routes;
+    assert.deepEqual(
+      first.steps.slice(-2).map((x) => [x.input, x.event]),
+      [
+        ["uf+1", "T!"],
+        ["DBT.f+1", undefined],
+      ],
+    );
+    // A Tornado starter must not spend a second Tornado on the ender.
+    for (const id of ["tornado", "parry", "harpoon", "brute", "kicks"]) {
+      const s = starters.find((x) => x.id === id)!;
+      assert.equal(s.opener.event, "T!", id);
+      for (const route of s.routes)
+        assert(!route.steps.some((x) => x.event === "T!"), id);
+    }
+    // No verified Burst juggle: Heat routes use Heat Dash from the engager only.
+    for (const s of starters) {
+      for (const route of s.routes)
+        assert(!route.steps.some((x) => x.event === "Heat Burst"), s.id);
+      if (s.group === "Heat") assert.equal(s.opener.event, "Heat Dash", s.id);
+    }
+    for (const engager of ["f+2,1", "uf+2", "1+2", "DES.f+2,1,2"])
+      assert.match(index.get(engager)?.notes ?? "", /Heat Engager/, engager);
+    assert.match(index.get("df+2")?.notes ?? "", /Does not launch crouching/);
+    // Mids replace her high punishes when the opponent recovers crouching.
+    assert.equal(kit.punish({ ...examples[2], crouches: true })?.input, "df+4");
+    assert.equal(kit.punish({ ...examples[3], crouches: true })?.input, "df+1");
+    assert.equal(kit.punish({ ...examples[8], crouches: true })?.input, "ws4");
+    assert.equal(kit.punish({ ...examples[5], crouches: true })?.input, "uf+4,4");
+    for (const move of ["df+4", "df+1", "f+1+2", "uf+4,4"])
+      assert.equal(index.get(move)?.hitLevel?.[0], "m", move);
+    assert.equal(kit.plans.Alisa.find((p) => p.move === "b+3+4")?.reply, "uf+4,4");
+    assert.equal(kit.plans.Bryan.find((p) => p.move === "qcb+3")?.reply, "ws1,2");
+    for (const name of TEKKEN_ROSTER)
+      for (const read of kit.plans[name])
+        assert(!/Blue Bolt|Ark Blast|Rapid Bash/.test(read.timing + read.change), name);
+  }
   if (id === "law" || id === "shaheen") {
     const law = id === "law";
     const { recall } = await import(`../app/${id}/pressure.ts`);
@@ -374,6 +418,22 @@ for (const id of [
           "ws2",
           "df+1,2",
         ]
+      : id === "alisa"
+        ? [
+            undefined,
+            "1,2",
+            "2,2",
+            "3,2",
+            "f+1+2",
+            "uf+4,4",
+            "b+3+4",
+            "ws4",
+            "ws1,2",
+            "ws1,2",
+            "uf+4,4",
+            "ws2",
+            "3,2",
+          ]
       : id === "shaheen"
         ? [
             undefined,
@@ -502,7 +562,9 @@ for (const id of [
       ? "ws2"
       : id === "shaheen"
         ? "uf+4"
-        : id === "steve"
+        : id === "alisa"
+          ? "uf+4,4"
+          : id === "steve"
           ? "FC.df+2"
           : id === "dragunov"
             ? "ws2"
