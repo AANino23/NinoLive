@@ -48,7 +48,9 @@ const display = (input: string) =>
 function StarterIcon({ starter }: { starter: Starter }) {
   const { kit } = useGuide();
   const badges: Record<string, string> =
-    kit.id === "fahkumram"
+    kit.id === "bob"
+      ? { rising: "−14", snipe: "−17", float: "Slide", magic: "1st CH", cutter: "Last CH", back: "Back", backRoll: "Back", heatLow: "CH", chJab: "CH" }
+      : kit.id === "fahkumram"
       ? { garuda: "GRF", bare: "No GRF" }
       : kit.id === "kazuya"
         ? { electric: "EWGF", wind: "WGF" }
@@ -89,6 +91,7 @@ function Icon({ input, small = false }: { input: string; small?: boolean }) {
 // A stance entry can have footage even without hit data. Air throws and
 // the automatic Clouds parry have no standalone recording in the feed.
 const filmedEntries: Record<string, string[]> = {
+  bob: ["f+3+4"],
   steve: ["f+3", "b+3+4", "f+3+4", "3", "4", "ub+3", "b+3", "3+4", "H.df+3+4"],
   dragunov: ["3+4"],
   law: ["H.1+2"],

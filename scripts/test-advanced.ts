@@ -52,6 +52,7 @@ for (const id of [
   "law",
   "shaheen",
   "alisa",
+  "bob",
 ] as const) {
   const feng = id === "feng";
   const kit = defence(id);
@@ -87,6 +88,7 @@ for (const id of [
       ["guard", "whiff", "parry", "df", "b", "d+1", "FC.d+1"].includes(command)
     )
       return;
+    if (id === "bob" && ["2+3","b,n"].includes(command)) return; // Universal Burst and stance cancel have no Bob clip.
     if (id === "fahkumram" && ["2+3", "ws2,4~3,2"].includes(command)) return; // Universal Burst and rising slide extension have no individual clips.
     assert(
       index.has(clipCommand(command)),
@@ -237,6 +239,7 @@ for (const id of [
           law: "hop",
           shaheen: "hop",
           alisa: "pickup",
+          bob: "rising",
         }[id],
     ),
   );
@@ -258,7 +261,10 @@ for (const id of [
     assert(index.get(t.move)?.notes?.includes(t.break), t.move);
   for (const tier of [...profile.ladder, ...profile.crouchLadder]) {
     check(tier.move);
-    if (id === "kazuya" && tier.move === "f,n,d,df:2") {
+    if (id === "bob" && tier.move === "f,n,d,df+1") {
+      assert.equal(tier.frames, "i16");
+      assert.match(index.get(tier.move)?.startup ?? "", /i13.*i16/);
+    } else if (id === "kazuya" && tier.move === "f,n,d,df:2") {
       assert.equal(tier.frames, "i14");
       assert.match(index.get(tier.move)?.notes ?? "", /Actual startup i14/);
     } else
@@ -308,6 +314,49 @@ for (const id of [
         ),
         name + " " + read.move,
       );
+    }
+  }
+  if (id === "bob") {
+    const { recall } = await import("../app/bob/pressure.ts");
+    assert.equal(recall.length, 12);
+    assert.equal(drills.length, 8);
+    assert.equal(kit.punish({ ...examples[5], crouches: true })?.input, "b+2,1");
+    assert.equal(kit.punish({ ...examples[5], block: "-16" })?.input, "f,n,d,df+1");
+    assert.equal(
+      kit.punish({ ...examples[8], block: "-23a", command: "FC.df,d,DF+3" })?.input,
+      "ws4",
+    );
+    assert.equal(kit.punish({ ...examples[8], block: "-14" })?.input, "ws2,1");
+    assert.equal(kit.plans.Lee.find((x) => x.move === "1,3:3:3")?.reply, "db+1+2");
+    assert.equal(kit.plans.Lili.find((x) => x.move === "d+3+4")?.reply, "db+1+2");
+    assert.equal(kit.punish({ ...examples[8], crouches: true })?.input, "ws1,3");
+    assert.equal(kit.plans.Bob.find((x) => x.move === "b+4,3")?.action, "SSR");
+    assert.equal(kit.plans.Paul.find((x) => x.move === "qcf+2")?.reply, "db+1+2");
+    for (const [name, label, hits] of [
+      ["rising", "Burst → Parade", 8],
+      ["washer", "Burst → Dash", 5],
+      ["snipe", "Burst → Dash", 8],
+      ["rising", "Burst → Dash", 9],
+    ] as const) {
+      const s = starters.find((x) => x.id === name)!;
+      const seq = [s.opener, ...s.routes.find((r) => r.label === label)!.steps];
+      const burst = seq.findIndex((x) => x.event === "Heat Burst");
+      assert(burst > 0);
+      assert.equal(
+        seq
+          .slice(0, burst)
+          .reduce(
+            (n, x) =>
+              n + (x.count ?? x.input.split(",").filter((i) => /[1-4]/.test(i)).length),
+            0,
+          ),
+        hits,
+      );
+    }
+    for (const id of ["washer", "shrimp", "parry", "heatLow"]) {
+      const starter = starters.find((s) => s.id === id)!;
+      assert.equal(starter.opener.event, "T!");
+      assert(starter.routes.every((r) => !r.steps.some((s) => s.event === "T!")));
     }
   }
   if (id === "alisa") {
@@ -418,6 +467,9 @@ for (const id of [
           "ws2",
           "df+1,2",
         ]
+      : id === "bob"
+        ? [undefined, "1,1,2", "f+2,3", "df+4,4", "d+1+2,2,1", "d+1+2,2,1",
+            "db+1+2", "ws4", "ws1,2", "ws2,1", "ws2,1", "ws2,1", "df+4,4"]
       : id === "alisa"
         ? [
             undefined,
@@ -555,13 +607,15 @@ for (const id of [
     Object.keys(kit.launch),
   );
   assert.equal(launch.includes(examples[4]), id === "lars" || id === "kazuya");
-  assert.equal(launch.includes(examples[9]), id === "kazuya");
+  assert.equal(launch.includes(examples[9]), id === "kazuya" || id === "bob");
   assert.equal(
     kit.plans.Dragunov.find((p) => p.move === "b+4,2,1")?.reply,
     id === "law"
       ? "ws2"
       : id === "shaheen"
         ? "uf+4"
+        : id === "bob"
+          ? "ws2,1"
         : id === "alisa"
           ? "uf+4,4"
           : id === "steve"

@@ -35,7 +35,7 @@ type Read = Omit<BryanRead, "reply" | "alternative"> & {
   alternative?: string;
 };
 export type DefenceKit = {
-  id: "bryan" | "roger" | "feng" | "lars" | "fahkumram" | "kazuya" | "steve" | "dragunov" | "law" | "shaheen" | "alisa";
+  id: "bryan" | "roger" | "feng" | "lars" | "fahkumram" | "kazuya" | "steve" | "dragunov" | "law" | "shaheen" | "alisa" | "bob";
   slug: string;
   player: string;
   punish: typeof punish;
@@ -507,7 +507,7 @@ function Tools({ ctx }: { ctx: Context }) {
         ]);
   if (mode === "From crouch")
     rows.unshift([
-      ctx.kit.id === "roger" ? "hFC.1" : "FC.d+1",
+      ctx.kit.id === "roger" || ctx.kit.id === "bob" ? "hFC.1" : "FC.d+1",
       "i10",
       "Take a crouching jab on the smallest low-block window.",
     ]);

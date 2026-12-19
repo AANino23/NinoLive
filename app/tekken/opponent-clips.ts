@@ -57,6 +57,7 @@ export const GUIDE_OKIZEME_SLUGS: Record<GuideCharacterId, string> = {
   fahkumram: "fahkumram",
   kazuya: "kazuya",
   alisa: "alisa",
+  bob: "bob",
   law: "law",
   shaheen: "shaheen",
   victor: "victor",

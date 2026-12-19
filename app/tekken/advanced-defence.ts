@@ -12,24 +12,51 @@ type Player =
   | "dragunov"
   | "law"
   | "shaheen"
+  | "bob"
   | "alisa";
 function answer(id: Player, m: Move): Window | null {
   // A blocked slide floats instead of giving a grounded launch.
   if (
-    (id === "law" || id === "shaheen") &&
+    (id === "law" || id === "shaheen" || id === "bob") &&
     /^FC[.]df,d,df[+]3$/i.test(m.command) &&
     /^-23a?$/.test(m.block)
   )
     return {
       frames: 23,
       crouch: true,
-      input: id === "law" ? "ws4" : "ws1",
+      input: id === "shaheen" ? "ws1" : "ws4",
       note: "Airborne recovery. Float immediately and use the blocked slide route. A normal launch punish can miss.",
+    };
+  if (id === "bob" && m.command === "AOP.3+4" && /^-33a?$/.test(m.block))
+    return {
+      frames: 33,
+      crouch: true,
+      input: "ws4",
+      note: "Float Xiaoyu’s slide before she lands. Chase with db+2.",
     };
   const w = blockWindow(m);
   if (!w) return null;
   const { frames: f, crouch } = w;
   const take = (input: string, note: string) => ({ ...w, input, note });
+  if (id === "bob") {
+    if (crouch && f === 10)
+      return take("hFC.1", "Stay down and take the crouch jab if close.");
+    if (m.crouches && crouch && f === 13)
+      return take(
+        "ws1,3",
+        "Both hits are mid. Use the hip instead of the high elbow if they recover crouching.",
+      );
+    if (m.crouches && !crouch && f < 17)
+      return f < 13
+        ? take(
+            "db+1",
+            "Close crouch jab. The fast standing punishers will pass overhead.",
+          )
+        : take(
+            "b+2,1",
+            "Both hits are mid. Hold forward on hit to enter Spinner Ball at +12g.",
+          );
+  }
   if (crouch && f === 10)
     return take(
       id === "kazuya" ? "hFC.1" : id === "fahkumram" ? "FC.1" : "FC.d+1",
@@ -144,6 +171,7 @@ type Slot = [
   change?: string,
 ];
 function readings(id: Player) {
+  const bob = id === "bob";
   const feng = id === "feng";
   const punish = (f: number, low = false) =>
     answer(id, { block: "-" + f, hitLevel: low ? "l" : "m" } as Move)!.input;
@@ -162,11 +190,13 @@ function readings(id: Player) {
     low = punish(13, true);
   const kaz = id === "kazuya";
   const fahk = id === "fahkumram";
-  const crouchJab = law || shaheen || fahk || steve || drag ? "db+1" : "d+1";
+  const crouchJab = bob || law || shaheen || fahk || steve || drag ? "db+1" : "d+1";
   const low14 = punish(14, true);
   const stagger = kaz ? "ws2" : rise;
-  const mid = kaz || drag ? "df+4" : fahk ? "3" : feng ? "b+4" : "df+1";
-  const fourteen = alisa
+  const mid = bob ? "b+2" : kaz || drag ? "df+4" : fahk ? "3" : feng ? "b+4" : "df+1";
+  const fourteen = bob
+    ? "Against standing recovery use d+1+2,2,1 at −14 and −15. Catch low recovery with b+2,1."
+    : alisa
     ? "Take f+1+2 at −14. It is a mid, so it still hits if they recover crouching."
     : law
     ? "Use 3+4,4 at close range. At the tip, check whether the first kick is too late."
@@ -183,7 +213,9 @@ function readings(id: Player) {
               : feng
                 ? "Take the shoulder at −14. Save the hopkick for −15."
                 : "Buffer forward and neutral, then back with 2. Finish Blue Bolt with 1. Use the shoulder if the launch timing is uncertain.";
-  const lowNote = alisa
+  const lowNote = bob
+    ? "At −13 use ws1,2 for Heat. Launch grounded recovery at −14 with ws2,1."
+    : alisa
     ? "Use ws1,2 at −13, rise into uf+4,4 at −15 and ws2 at −17."
     : law
     ? "Use ws1,2 at −13. Switch to ws2 at −15."
@@ -674,8 +706,72 @@ function readings(id: Player) {
     slots.Shaheen["d+3"][2] =
       "From the low into Stealth Step he has +4. Block the plain low for −14 and take ws1,2. Do not jab into his stance high.";
   }
+  if (bob) {
+    // Specific reach, recovery and string exceptions to the standing ladder.
+    slots.Alisa["b+3+4"] = [
+      "db+1+2",
+      "db+1+2",
+      "Wait for the second kick. Buffer the mid launcher on the last block. Test the distance before swinging.",
+    ];
+    slots.Asuka["b+4,2,3"] = [
+      "f,n,d,df+1",
+      undefined,
+      "Guard to the last kick. A perfect −16 window allows United Step 1. Use the i14 string if you cannot start the motion immediately.",
+    ];
+    slots.Bryan["df+2,3"][0] = "f+2,3";
+    slots.Bryan["df+2,3"][2] =
+      "Wait for the knee. Use the i12 reaching pair on block. In Heat use the enhanced f+2 string.";
+    slots.Dragunov["b+4,2,1"][2] =
+      "Stand for both mids. Duck the last punch, then rise with 2,1 when it clears. On a Sneak cancel, guard the stance instead.";
+    slots.Eddy["RLX.4,3"][0] = "b+2,1";
+    slots.Eddy["RLX.4,3"][1] = "b+2,1";
+    slots.Eddy["RLX.4,3"][2] =
+      "Guard both kicks and catch the −13 with two mids. The high starters can sail over Relax.";
+    slots.Hwoarang["d+3,4"][1] = "db+1+2";
+    slots["Jack-8"]["df+2"][1] = "db+1+2";
+    slots.Jin["1,2,3"][1] = "f,n,d,df+1";
+    slots.Dragunov["f,f,F+2"][1] = "ws1,3";
+    slots.Dragunov["f,f,F+2"][3] =
+      "A blocked d+2 gives 13 frames. Take the two rising mids against his crouching recovery. Choose ws1,2 for Heat if both hits reach.";
+    slots.King["f+2,1"][1] = bolt;
+    slots.King["f+2,1"][3] =
+      "Wait for all three hits of the body blow branch. At −15 take Apicius on standing recovery and confirm the ground hit.";
+    slots.Lars["db+4"][3] =
+      "When he checks your duck with df+3,3, stand for both kicks and take Apicius at −15.";
+    slots.Lee["1,3:3:3"][0] = "db+1+2";
+    slots.Lee["1,3:3:3"][2] =
+      "Count all four contacts. Buffer the mid launcher against the −17 finish. On a two-hit stop take 1,1,2 at −11 only if you read it early.";
+    slots.Lili["d+3+4"][0] = "db+1+2";
+    slots.Lili["d+3+4"][2] =
+      "Guard the grounded Matterhorn and buffer the mid launcher at −21. Check distance before committing.";
+    slots.Lidia["f,F+2"][1] = "db+1+2";
+    slots.Lidia["f,F+2"][3] =
+      "On a blocked HRS.1+2 at −18, catch the low recovery with db+1+2. Wait if she holds the stance.";
+    slots.Shaheen["d+3"][1] = "ws4";
+    slots.Shaheen["d+3"][3] =
+      "Block the low from Stealth Step and take one rising kick at −12.";
+    bears["f,f,F+1+2"][1] = "f,n,d,df+1";
+    slots.Law["UF+4,3"][1] = "db+1+2";
+    slots.Law["UF+4,3"][3] =
+      "If he holds the diagonal and stops after the first flip, launch the crouching recovery at −17 with the mid.";
+    slots.Law["ws4"][3] =
+      "If you hold guard through ws4,3, use b+2,1 at −14. The high Apicius opener can miss his crouching recovery.";
+    slots.Nina["ub+1"][0] = "f,n,d,df+1";
+    slots.Paul["qcf+2"] = [
+      "db+1+2",
+      undefined,
+      "Buffer the mid at −17 if the fist finishes close. It can miss a tip-range Deathfist. Dash guard if separated.",
+    ];
+    slots.Paul["d+4"][1] = "db+1+2";
+    slots.Shaheen["d+3"][2] =
+      "On hit into Stealth Step, guard first. A crouch jab slips the quick high but loses to his jumping mid. Block the plain low for ws2,1. The transition leaves only −10.";
+    slots.Bob["b+2,2"][1] = "b+2,1";
+    slots.Bob["b+2,2"][3] =
+      "His other punch is a mid at −13. Take your own b+2,1 into Spinner Ball when he chooses it.";
+    bears["1,1,1"][0] = "f,n,d,df+1";
+  }
   const adapt = (text: string) => {
-    if (!steve && !drag && !law && !shaheen && !alisa) return text;
+    if (!steve && !drag && !law && !shaheen && !alisa && !bob) return text;
     const common = text
       .replaceAll("i12 pair", "i12 punish")
       .replaceAll("jab pair", "jab punish")
@@ -708,6 +804,143 @@ function readings(id: Player) {
   ) as DefenceKit["plans"];
 }
 export function defence(id: Player): DefenceKit {
+  if (id === "bob") {
+    const plans = readings(id);
+    for (const fighter of ["Law", "Shaheen", "Xiaoyu"] as const) {
+      const xiaoyu = fighter === "Xiaoyu";
+      plans[fighter].unshift({
+        cue: xiaoyu ? "Phoenix slide" : "Crouch dash into slide",
+        move: xiaoyu ? "AOP.3+4" : fighter === "Law" ? "FC.df,d,df+3" : "FC.df,d,DF+3",
+        action: "Block low",
+        reply: "ws4",
+        timing:
+          "Crouch block the sliding foot. Float with one rising kick before they land. Scoop with db+2 and take the Slide route.",
+        other: xiaoyu ? "AOP.2" : "ws2",
+        change: xiaoyu
+          ? "Stand against the Phoenix mid. Release crouch and guard instead of buffering the rising kick."
+          : "If they rise into the mid instead, stop crouching and block. Check the recovery and distance before committing.",
+      });
+    }
+    plans.Lee.unshift({
+      cue: "Slide at the feet",
+      move: "FC.df,d,DF+3",
+      action: "Block low",
+      reply: "ws4",
+      timing:
+        "On a deep block, float with the rising kick. The late slide can be as safe as −9. Hold guard at the tip.",
+      other: "df+4,4",
+      alternative: "ws2,1",
+      change:
+        "When he goes mid into high instead, duck the second kick and launch the miss.",
+    });
+    plans.Bob.unshift(
+      {
+        cue: "Zesty after the first kick",
+        move: "b+4,3",
+        action: "SSR",
+        reply: "whiff",
+        timing:
+          "Guard the first mid, then step right as the delayed kicks start. Confirm the last kick missed before attacking.",
+        other: "b+4,4",
+        alternative: "ws2,1",
+        change:
+          "The quicker branch ends high. If you recognise the timing, duck the high and launch. Do not duck the Zesty mid.",
+      },
+      {
+        cue: "Rising punish bait",
+        move: "ws2,1",
+        action: "Stand guard",
+        reply: "db+1+2",
+        timing:
+          "If Bob guesses wrong on a rising punish, guard both mids. The second is −20. Buffer the launcher.",
+        other: "ws2,2",
+        alternative: "ws1,2",
+        change:
+          "The faster finish leaves you crouching at −13. Rise into the elbow for Heat.",
+      },
+      {
+        cue: "Heat triple mid",
+        move: "H.uf+1,2,2",
+        action: "SSL",
+        reply: "whiff",
+        timing:
+          "Step left after the second mid against the committed third hit. If the last hit reaches guard, respect +5.",
+        other: "uf+1,2",
+        change: "He can stop safely after two. Return to guard when nothing comes out.",
+      },
+      {
+        cue: "Roll into the high",
+        move: "BAL.1,2",
+        action: "Duck",
+        reply: "ws2,1",
+        timing:
+          "After blocking the rolling mid, duck the high on a read. Launch as the arm passes.",
+        other: "H.BAL.1,4",
+        change:
+          "In Heat the alternate string stays mid and gives Bob +4. Stand through it and give up the immediate button.",
+      },
+    );
+    return {
+      id,
+      slug: id,
+      player: "Bob",
+      punish: (m) => answer(id, m),
+      plans,
+      launch: {
+        "db+1+2": "snipe",
+        "f,n,d,df+1": "washer",
+        "ws2,1": "rising",
+        parry: "parry",
+      },
+      followUp: {
+        ws4: ["float", "Slide only"],
+        "d+1+2,2,1": ["apicius", "Ground hit"],
+        "ws1,2": ["slash", "In Heat"],
+        "df+4,4": ["ring", "In Heat"],
+        "f,F+2": ["zip", "In Heat"],
+        "b+2,1": ["backRoll", "Back only"],
+      },
+      whiff: ["db+1+2", "f,F+2"],
+      source: "https://wavu.wiki/t/Bob_punishers",
+      extra: [
+        [
+          "ws1,3",
+          "i13 · rising mids",
+          "Use the hip against crouching recovery. It gives up Heat entry in exchange for a mid second hit.",
+        ],
+        [
+          "b+2,1",
+          "i13 · crouching target",
+          "Two mids. Hold forward on hit for +12g in Spinner Ball. Against their exposed back the rolling pair is guaranteed.",
+        ],
+        [
+          "H.f+2,1+2,1",
+          "i12 · in Heat",
+          "Use this instead of the regular pair on a confirmed standing punish. The last hit breaks floors. You spend Heat time.",
+        ],
+        [
+          "b+2,2,4,4",
+          "i13 · back exposed",
+          "Take 57 without the stance if they cannot turn. The second punch is high against a frontal guard.",
+        ],
+        [
+          "f,F+2",
+          "Reach · Heat",
+          "Dash into the mid when the opponent retreats beyond Abats Snipe. Allow frames for travel, especially after pushback.",
+        ],
+        [
+          "ws4",
+          "Airborne slide",
+          "Float with one kick and follow with db+2. Use ws2,1 instead for a grounded sweep stagger.",
+        ],
+        [
+          "d+3+4",
+          "Grounded",
+          "When the wall keeps them close, hit the floor with the flip. It is −12 if they recover in time to stand guard.",
+        ],
+      ],
+    };
+  }
   if (id === "law" || id === "shaheen") {
     const law = id === "law";
     const plans = readings(id);

@@ -431,6 +431,15 @@
   --tone: #da83be;
   --right: -4%;
 }
+.fighter[data-fighter="bob"] {
+  --tone: #e3784e;
+  --size: 111%;
+  --right: -26%;
+  --top: -1%;
+}
+.fighter[data-fighter="bob"] .portrait img {
+  clip-path: polygon(0 0, 66% 0, 66% 17%, 100% 17%, 100% 100%, 0 100%);
+}
 .fighter[data-fighter="bryan"] {
   --tone: #7891aa;
   --size: 86%;

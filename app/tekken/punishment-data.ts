@@ -8,6 +8,7 @@ export type GuideCharacterId =
   | "dragunov"
   | "fahkumram"
   | "kazuya"
+  | "bob"
   | "alisa"
   | "law"
   | "shaheen"
@@ -204,6 +205,24 @@ export const CHARACTER_PROFILES: Record<GuideCharacterId, CharacterPunishProfile
       { frames: "i11", move: "ws4", note: "Fastest while-standing option after blocking a low." },
       { frames: "i13", move: "ws2", note: "Mid check from crouch, no launch." },
       { frames: "i15", move: "ws3", launch: true, note: "Launches any low that is -15 or worse." },
+    ],
+  },
+  // Wavu Bob punishers and the Okizeme move feed, checked 19 December 2026.
+  bob: {
+    displayName: "Bob",
+    whiffPunish: "db+1+2 / f,F+2",
+    ladder: [
+      { frames: "i10", move: "1,1,2", note: "24 damage into +3. All three are high. Take 1,4 for +5 if you want the next check." },
+      { frames: "i12", move: "f+2,3", note: "32 damage and a wall splat. The opener is high. In Heat use f+2,1+2,1 if the extra damage is worth the timer." },
+      { frames: "i13", move: "df+4,4", note: "High into knee for 36 and Heat. Up close, b+2,1 catches crouch and holding forward on hit gives Spinner Ball at +12g." },
+      { frames: "i14", move: "d+1+2,2,1", note: "38 before the grounded follow-up. Starts high. Use this at −15 too. At −16 a clean United Step 1 launches standing recovery." },
+      { frames: "i16", move: "f,n,d,df+1", launch: true, note: "High. The punch takes 13 frames plus the motion. Start immediately and finish with df+1. If the input is late, take the i14 string instead." },
+      { frames: "i17", move: "db+1+2", launch: true, note: "Buffer the mid launcher. Reaches many pushback moves including a close Deathfist. Check for tip range before committing." },
+    ],
+    crouchLadder: [
+      { frames: "i11", move: "ws4", note: "16 damage and +5. Use this to float an airborne slide, then pick up with db+2." },
+      { frames: "i13", move: "ws1,2", note: "Mid to high Heat Engager. Use ws1,3 for two mids if they stay under the elbow." },
+      { frames: "i14", move: "ws2,1", launch: true, note: "Immediate mid pair. Release down and press 2 then 1 without delay. The second is −20 if you misjudge the window." },
     ],
   },
   // okizeme.gg/api/alisa and wavu.wiki/t/Alisa_punishers, checked 2026-12-19.

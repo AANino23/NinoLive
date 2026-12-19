@@ -9,6 +9,11 @@ export const metadata: Metadata = {
 
 const sections = [
   {
+    title: "Bob",
+    href: "/bob",
+    description: "Pick up a rising launch, time the extra kick in Combination Zesty and turn Spinner Ball into a wall splat or a wake-up read.",
+  },
+  {
     title: "Alisa",
     href: "/alisa",
     description:

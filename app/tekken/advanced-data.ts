@@ -62,7 +62,7 @@ export type Guide = {
   ) => [video: string, start: number, subject: string];
   kit: DefenceKit;
   roster: string[];
-  accent: "indigo" | "teal" | "amber" | "sky" | "rose" | "fuchsia";
+  accent: "indigo" | "teal" | "amber" | "sky" | "rose" | "fuchsia" | "orange";
   stances: [string, string, string];
   key: string;
   starters: Starter[];
@@ -131,6 +131,12 @@ const strikeAliases: Record<string, string> = {
   "DSS.1+2": "1+2",
   "DSS.3+4,4": "3+4,4",
   "DSS.f+2": "f+2",
+  "US.1": "f,n,d,df+1",
+  "US.2": "f,n,d,df+2",
+  "US.3,4": "f,n,d,df+3,4",
+  "b+4,3:3": "b+4,3",
+  "b+4,3:3~F": "b+4,3",
+  "H.2+3:3:4": "H.2+3",
   "SNK.df+2": "FC.df+2",
 };
 export const clipCommand = (input: string) =>

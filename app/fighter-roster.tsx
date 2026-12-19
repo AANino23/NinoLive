@@ -30,6 +30,7 @@ function readPreferences(): Preferences {
 
 const aliases: Record<string, string> = {
   alisa: "Alisa Bosconovitch",
+  bob: "Robert Richards",
   bryan: "Bryan Fury",
   dragunov: "Sergei Dragunov",
   kazuya: "Kazuya Mishima",
