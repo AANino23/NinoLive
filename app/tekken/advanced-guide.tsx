@@ -64,7 +64,9 @@ function StarterIcon({ starter }: { starter: Starter }) {
             }
           : kit.id === "shaheen"
             ? { guard: "Block", charge: "Hit", float: "Float" }
-            : {};
+            : kit.id === "ling"
+              ? { rise: "Crouch", ashes: "−20", jasmine: "Held", chRise: "CH", hyp3: "3rd step", sweeper: "CH" }
+              : {};
   return (
     <>
       {badges[starter.id] && (

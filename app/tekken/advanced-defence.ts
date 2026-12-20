@@ -13,7 +13,8 @@ type Player =
   | "law"
   | "shaheen"
   | "bob"
-  | "alisa";
+  | "alisa"
+  | "ling";
 function answer(id: Player, m: Move): Window | null {
   // A blocked slide floats instead of giving a grounded launch.
   if (
@@ -56,6 +57,21 @@ function answer(id: Player, m: Move): Window | null {
             "b+2,1",
             "Both hits are mid. Hold forward on hit to enter Spinner Ball at +12g.",
           );
+  }
+  if (id === "ling") {
+    if (crouch && f === 10)
+      return take("FC.1", "Stay down and take the crouch jab if close.");
+    // 1,d+2 and Cloud Kick start high. Her mids still reach a crouching recovery.
+    if (m.crouches && !crouch && f < 12)
+      return take(
+        "b+1",
+        "1,d+2 starts high. The i8 mid still hits a crouching recovery.",
+      );
+    if (m.crouches && !crouch && f === 14)
+      return take(
+        "b+4,1",
+        "Cloud Kick is high and can miss. Both hits of b+4,1 are mid.",
+      );
   }
   if (crouch && f === 10)
     return take(
@@ -179,22 +195,30 @@ function readings(id: Player) {
     drag = id === "dragunov";
   const law = id === "law",
     shaheen = id === "shaheen",
-    alisa = id === "alisa";
+    alisa = id === "alisa",
+    ling = id === "ling";
   const quickRise = steve ? "WS.1" : "ws4";
   const jab = punish(10),
     pair = punish(12),
     shoulder = punish(13),
     bolt = punish(14),
     launch = punish(15),
-    rise = punish(steve ? 16 : 15, true),
+    rise = punish(steve || ling ? 16 : 15, true),
     low = punish(13, true);
   const kaz = id === "kazuya";
   const fahk = id === "fahkumram";
-  const crouchJab = bob || law || shaheen || fahk || steve || drag ? "db+1" : "d+1";
+  // Xiaoyu's d+1 is Sunset Fan, so her quick duck under a high is d+2.
+  const crouchJab = ling
+    ? "d+2"
+    : bob || law || shaheen || fahk || steve || drag
+      ? "db+1"
+      : "d+1";
   const low14 = punish(14, true);
   const stagger = kaz ? "ws2" : rise;
-  const mid = bob ? "b+2" : kaz || drag ? "df+4" : fahk ? "3" : feng ? "b+4" : "df+1";
-  const fourteen = bob
+  const mid = ling ? "b+1" : bob ? "b+2" : kaz || drag ? "df+4" : fahk ? "3" : feng ? "b+4" : "df+1";
+  const fourteen = ling
+    ? "Take 3 at −14 for the launch. It is high, so use b+4,1 if they recover crouching."
+    : bob
     ? "Against standing recovery use d+1+2,2,1 at −14 and −15. Catch low recovery with b+2,1."
     : alisa
     ? "Take f+1+2 at −14. It is a mid, so it still hits if they recover crouching."
@@ -213,7 +237,9 @@ function readings(id: Player) {
               : feng
                 ? "Take the shoulder at −14. Save the hopkick for −15."
                 : "Buffer forward and neutral, then back with 2. Finish Blue Bolt with 1. Use the shoulder if the launch timing is uncertain.";
-  const lowNote = bob
+  const lowNote = ling
+    ? "Use ws1,4 at −12 and −13, ws1+2,1+2 at −14 and −15, and rise into uf+3 at −16. ub+3 does the most from −20."
+    : bob
     ? "At −13 use ws1,2 for Heat. Launch grounded recovery at −14 with ws2,1."
     : alisa
     ? "Use ws1,2 at −13, rise into uf+4,4 at −15 and ws2 at −17."
@@ -706,6 +732,14 @@ function readings(id: Player) {
     slots.Shaheen["d+3"][2] =
       "From the low into Stealth Step he has +4. Block the plain low for −14 and take ws1,2. Do not jab into his stance high.";
   }
+  if (ling) {
+    slots.Dragunov["b+4,2,1"][2] =
+      "Stand through the mids and duck the final high. Rise into uf+3 as the arm passes. If he enters Sneak, keep guarding.";
+    slots.Shaheen["d+3"][2] =
+      "From the low into Stealth Step he has +4. Block the plain low at −14 and take ws1+2,1+2. Do not press into his stance high.";
+    // The hatchet is only −13, too short for the i16 rising launch.
+    slots.Bryan["qcb+3"][1] = undefined;
+  }
   if (bob) {
     // Specific reach, recovery and string exceptions to the standing ladder.
     slots.Alisa["b+3+4"] = [
@@ -771,11 +805,17 @@ function readings(id: Player) {
     bears["1,1,1"][0] = "f,n,d,df+1";
   }
   const adapt = (text: string) => {
-    if (!steve && !drag && !law && !shaheen && !alisa && !bob) return text;
+    if (!steve && !drag && !law && !shaheen && !alisa && !bob && !ling)
+      return text;
     const common = text
       .replaceAll("i12 pair", "i12 punish")
       .replaceAll("jab pair", "jab punish")
       .replaceAll("i13 pair", "i13 punish");
+    if (ling)
+      return common
+        .replaceAll("Down jab", "d+2")
+        .replaceAll("down jab", "d+2")
+        .replaceAll("crouch jab", "d+2");
     return steve
       ? common
           .replaceAll("rising kick", "rising punch")
@@ -1081,6 +1121,84 @@ export function defence(id: Player): DefenceKit {
         ],
       ],
     };
+  if (id === "ling") {
+    const plans = readings(id);
+    // Mirror reads from the TekkenDocs anti-strat (game version 3.01).
+    plans.Xiaoyu.unshift(
+      {
+        cue: "Hypnotist from a −2 entry",
+        move: "HYP.3",
+        action: "SSL",
+        reply: "whiff",
+        timing:
+          "After a blocked 1,d+2~B, BT.2,1~B or AOP.1~B she is only −2 in Hypnotist. Step left and duck. This covers every option from one step.",
+        other: "HYP.2",
+        change:
+          "After more steps or in Heat, the mid is plus on block. Guard it and take your turn after.",
+      },
+      {
+        cue: "Cali Roll after a blocked jab string",
+        move: "BT.f+3+4,3+4",
+        action: "Stand guard",
+        reply: "1,d+2",
+        timing:
+          "It crushes highs, so do not jab into her back turn. Block the kick at −11 and punish at once, before she can roll again.",
+        other: "1,d+2",
+        alternative: "b+1",
+        change:
+          "If she stays back turned without rolling, use a mid. Your i8 b+1 checks her before the next roll.",
+      },
+    );
+    return {
+      id,
+      slug: "xiaoyu",
+      player: "Xiaoyu",
+      punish: (m) => answer(id, m),
+      plans,
+      launch: {
+        "3": "cloud",
+        "b+1+2": "palms",
+        "uf+3": "rise",
+        "ub+3": "ashes",
+        parry: "parry",
+      },
+      followUp: {
+        "b+4,1": ["moonhare", "In Heat"],
+        "AOP.2,1": ["palm", "In Heat"],
+        "db+1": ["storm", "In Heat"],
+        "f,F+4": ["blaze", "CH launch"],
+      },
+      whiff: ["b+1+2", "3"],
+      source: "https://wavu.wiki/t/Xiaoyu_punishers",
+      extra: [
+        [
+          "b+1",
+          "i8 · crouching target",
+          "Mid that stays active on frames 8–13. Use it when 1,d+2 would pass over a low recovery. −12 if blocked.",
+        ],
+        [
+          "FC.1",
+          "i10 · crouch jab",
+          "Her crouch jab after a small low. Her standing d+1 is Sunset Fan, not a jab.",
+        ],
+        [
+          "df+2,1+2",
+          "i14 · wall",
+          "Two mids for a high-damage wall splat. Take Cloud Kick in the open.",
+        ],
+        [
+          "ws2*",
+          "i22 · safe launch",
+          "Held rising 2 launches and is only −3 if you misjudge the window. ub+3 does more from −20.",
+        ],
+        [
+          "f,F+3",
+          "i14 · long reach",
+          "Long mid into back turn for whiffs beyond Cloud Kick. Not a launch.",
+        ],
+      ],
+    };
+  }
   if (id === "steve")
     return {
       id,

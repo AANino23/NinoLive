@@ -53,6 +53,7 @@ for (const id of [
   "shaheen",
   "alisa",
   "bob",
+  "ling",
 ] as const) {
   const feng = id === "feng";
   const kit = defence(id);
@@ -240,6 +241,7 @@ for (const id of [
           shaheen: "hop",
           alisa: "pickup",
           bob: "rising",
+          ling: "rise",
         }[id],
     ),
   );
@@ -401,6 +403,77 @@ for (const id of [
       for (const read of kit.plans[name])
         assert(!/Blue Bolt|Ark Blast|Rapid Bash/.test(read.timing + read.change), name);
   }
+  if (id === "ling") {
+    const { recall } = await import("../app/ling/pressure.ts");
+    assert.equal(recall.length, 12);
+    assert.equal(drills.length, 8);
+    // Okizeme files Ling under xiaoyu, and left Hypnotist uses the db+1+2 record.
+    assert.equal(kit.slug, "xiaoyu");
+    assert.equal(clipCommand("ub+1+2"), "db+1+2");
+    // Standard ender: Tornado on the back-turned pair, then left Hypnotist.
+    const [first] = starters[0].routes;
+    assert.deepEqual(
+      first.steps.slice(-6).map((x) => [x.input, x.event]),
+      [
+        ["f+3,1", undefined],
+        ["BT.1,2", "T!"],
+        ["ub+1+2", "Stance"],
+        ["HYP.3+4", undefined],
+        ["f,F+4", undefined],
+        ["HYP.2", undefined],
+      ],
+    );
+    assert.equal(first.damage, 73);
+    // Burst comes after one f+2 that follows the Tornado: eight hits from b+1+2.
+    const carry = starters[0].routes.find((r) => r.label === "Burst carry")!;
+    const seq = [starters[0].opener, ...carry.steps];
+    const at = seq.findIndex((x) => x.event === "Heat Burst");
+    assert.equal(seq[at - 1].input, "f+2");
+    assert(seq.slice(0, at).some((x) => x.event === "T!"));
+    assert.equal(
+      seq
+        .slice(0, at)
+        .reduce(
+          (n, x) =>
+            n + (x.count ?? x.input.split(",").filter((i) => /[1-4]/.test(i)).length),
+          0,
+        ),
+      8,
+    );
+    // Openers that already spend Tornado must not spend it again.
+    for (const name of ["parry", "tail", "hyp3"]) {
+      const s = starters.find((x) => x.id === name)!;
+      assert.equal(s.opener.event, "T!", name);
+      for (const route of s.routes)
+        assert(!route.steps.some((x) => x.event === "T!"), name);
+    }
+    for (const engager of ["b+4,1", "AOP.2,1", "db+1", "HYP.2", "BT.1+2,4"])
+      assert.match(index.get(engager)?.notes ?? "", /Heat Engager/, engager);
+    // 1,d+2 and Cloud Kick start high, so crouching recoveries get her mids.
+    for (const move of ["1,d+2", "3"])
+      assert.equal(index.get(move)?.hitLevel?.[0], "h", move);
+    for (const move of ["b+1", "b+4,1", "f+1+2", "b+1+2"])
+      assert.equal(index.get(move)?.hitLevel?.[0].toLowerCase(), "m", move);
+    assert.equal(kit.punish({ ...examples[1], crouches: true })?.input, "b+1");
+    assert.equal(kit.punish({ ...examples[4], crouches: true })?.input, "b+4,1");
+    assert.equal(kit.punish({ ...examples[7], block: "-10" })?.input, "FC.1");
+    assert.equal(kit.punish({ ...examples[5], block: "-20" })?.input, "ub+3");
+    assert.equal(kit.punish({ ...examples[11], block: "-23" })?.input, "ub+3");
+    // Her d+1 is Sunset Fan, so interrupts under highs use d+2.
+    assert.equal(kit.plans.Reina.find((p) => p.move === "1,2,3,4")?.reply, "d+2");
+    assert.equal(kit.plans.Bryan.find((p) => p.move === "qcb+3")?.reply, "ws1,4");
+    assert.equal(kit.plans.Bryan.find((p) => p.move === "qcb+3")?.alternative, undefined);
+    assert.equal(kit.plans.Xiaoyu[0].move, "HYP.3");
+    assert.equal(kit.plans.Xiaoyu[0].action, "SSL");
+    for (const name of TEKKEN_ROSTER)
+      for (const read of kit.plans[name]) {
+        assert.notEqual(read.reply, "d+1", name);
+        assert(
+          !/Blue Bolt|Ark Blast|Rapid Bash|Key Smash|Inbound/.test(read.timing + read.change),
+          name,
+        );
+      }
+  }
   if (id === "law" || id === "shaheen") {
     const law = id === "law";
     const { recall } = await import(`../app/${id}/pressure.ts`);
@@ -470,6 +543,9 @@ for (const id of [
       : id === "bob"
         ? [undefined, "1,1,2", "f+2,3", "df+4,4", "d+1+2,2,1", "d+1+2,2,1",
             "db+1+2", "ws4", "ws1,2", "ws2,1", "ws2,1", "ws2,1", "df+4,4"]
+      : id === "ling"
+        ? [undefined, "1,d+2", "f+1+2", "b+4,1", "3", "b+1+2", "b+1+2",
+            "ws1,4", "ws1,4", "ws1+2,1+2", "ws1+2,1+2", "uf+3", "b+4,1"]
       : id === "alisa"
         ? [
             undefined,
@@ -606,7 +682,10 @@ for (const id of [
     kit.punish,
     Object.keys(kit.launch),
   );
-  assert.equal(launch.includes(examples[4]), id === "lars" || id === "kazuya");
+  assert.equal(
+    launch.includes(examples[4]),
+    id === "lars" || id === "kazuya" || id === "ling",
+  );
   assert.equal(launch.includes(examples[9]), id === "kazuya" || id === "bob");
   assert.equal(
     kit.plans.Dragunov.find((p) => p.move === "b+4,2,1")?.reply,
@@ -618,6 +697,8 @@ for (const id of [
           ? "ws2,1"
         : id === "alisa"
           ? "uf+4,4"
+          : id === "ling"
+          ? "uf+3"
           : id === "steve"
           ? "FC.df+2"
           : id === "dragunov"

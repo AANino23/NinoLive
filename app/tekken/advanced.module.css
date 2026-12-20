@@ -94,17 +94,23 @@
   --surface: #fff0e4;
   --line-accent: #e59b69;
 }
+.ling.ling.ling {
+  --red: #b42318;
+  --surface: #fff1ec;
+  --line-accent: #f2a38f;
+}
 .bob h1,
+.ling h1,
 .law h1,
 .shaheen h1,
 .alisa h1,
 .dragunov h1 {
   font-size: clamp(28px, 8vw, 60px);
 }
-:is(.steve, .dragunov, .law, .shaheen, .alisa, .bob) [data-kind="Cancel"] {
+:is(.steve, .dragunov, .law, .shaheen, .alisa, .bob, .ling) [data-kind="Cancel"] {
   background: #fff4d8;
   box-shadow: inset 0 0 0 1px #dbb958;
 }
-:is(.steve, .dragunov, .law, .shaheen, .alisa, .bob) [data-kind="Stance"] {
+:is(.steve, .dragunov, .law, .shaheen, .alisa, .bob, .ling) [data-kind="Stance"] {
   background: var(--surface);
 }

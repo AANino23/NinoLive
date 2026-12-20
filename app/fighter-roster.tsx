@@ -35,6 +35,7 @@ const aliases: Record<string, string> = {
   dragunov: "Sergei Dragunov",
   kazuya: "Kazuya Mishima",
   lars: "Lars Alexandersson",
+  ling: "Xiaoyu Xiao Ling",
   law: "Marshall Law",
   nina: "Nina Williams",
   steve: "Steve Fox",

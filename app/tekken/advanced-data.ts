@@ -138,6 +138,8 @@ const strikeAliases: Record<string, string> = {
   "b+4,3:3~F": "b+4,3",
   "H.2+3:3:4": "H.2+3",
   "SNK.df+2": "FC.df+2",
+  // Xiaoyu's left Hypnotist is the alternate input of db+1+2.
+  "ub+1+2": "db+1+2",
 };
 export const clipCommand = (input: string) =>
   strikeAliases[input] ??

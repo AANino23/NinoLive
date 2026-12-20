@@ -9,6 +9,12 @@ export const metadata: Metadata = {
 
 const sections = [
   {
+    title: "Ling Xiaoyu",
+    href: "/ling",
+    description:
+      "Route Xiaoyu’s launches into the Hypnotist ender, time the Heat Burst carry, run Phoenix and back-turn pressure and pick the right punish for each opponent.",
+  },
+  {
     title: "Bob",
     href: "/bob",
     description: "Pick up a rising launch, time the extra kick in Combination Zesty and turn Spinner Ball into a wall splat or a wake-up read.",
@@ -47,12 +53,6 @@ const sections = [
     href: "/dragunov",
     description:
       "Convert Dragunov’s running counter hits, cancel Sneak for wall carry and turn a wall splat into Pigeon Roll pressure.",
-  },
-  {
-    title: "Ling Xiaoyu",
-    href: "/ling",
-    description:
-      "Study Ling Xiaoyu in Tekken 8 with AOP drills, Hypnotist and Rain Dance notes, matchup reminders, and embedded move clips.",
   },
   {
     title: "Feng Wei",

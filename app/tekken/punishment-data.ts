@@ -98,32 +98,24 @@ export const CHARACTER_PROFILES: Record<GuideCharacterId, CharacterPunishProfile
       { frames: "i18", move: "FC.df+2", launch: true, note: "Keep the crouch and launch a stagger with Monkey Strike. Open with uf+3." },
     ],
   },
+  // wavu.wiki/t/Xiaoyu_punishers, okizeme.gg/api/xiaoyu and TekkenDocs v3.01, checked 2026-12-20.
   ling: {
     displayName: "Ling Xiaoyu",
-    whiffPunish: "3 / b+1+2",
+    whiffPunish: "b+1+2 / 3",
     ladder: [
-      { frames: "i10", move: "1,2", note: "Jab punish into stance routes. No launch." },
-      { frames: "i12", move: "f+1+2", note: "Clouded Peak. Knockdown and oki from -12." },
-      {
-        frames: "i14",
-        move: "3",
-        launch: true,
-        note: "Cloud Kick. High, but they are in blockstun — free launch from -14.",
-      },
-      {
-        frames: "i15",
-        move: "b+1+2",
-        launch: true,
-        note: "Cross Lifting Palms. Mid launcher with more damage than 3.",
-      },
+      { frames: "i10", move: "1,d+2", note: "High into mid, +8 on hit into back turn. Hold back on d+2 for Hypnotist at +9. Use b+1 if they recover crouching." },
+      { frames: "i12", move: "f+1+2", note: "Clouded Peak. Mid shoulder for a +15d knockdown. Breaks walls." },
+      { frames: "i13", move: "b+4,1", note: "Fastest Heat Engager. Both hits are mid, so it also covers a crouching recovery." },
+      { frames: "i14", move: "3", launch: true, note: "Cloud Kick. High launch with long reach. Wavu lists 65. Use b+4,1 against a crouching recovery. df+2,1+2 splats at the wall." },
+      { frames: "i15", move: "b+1+2", launch: true, note: "Cross Lifting Palms. Mid launch, 73 with the Hypnotist ender. It tracks to both sides." },
+      { frames: "i20", move: "ub+3", launch: true, note: "From the Ashes. Her most damaging punish at 83. She lands in Phoenix." },
     ],
     crouchLadder: [
-      {
-        frames: "i11",
-        move: "ws4",
-        launch: true,
-        note: "Skyscraper Kick. i11 and it launches — Xiaoyu punishes lows harder than almost anyone.",
-      },
+      { frames: "i11", move: "ws4", note: "Skyscraper Kick, +20a on hit with no combo. −10 if blocked, and pushback can put it out of reach." },
+      { frames: "i12", move: "ws1,4", note: "Two rising mids, +12g on hit. −10 and back turned if blocked." },
+      { frames: "i14", move: "ws1+2,1+2", note: "Both mids. Counter hit on the second launches." },
+      { frames: "i16", move: "uf+3", launch: true, note: "Bolting Rabbit. Her fastest launch from crouch, 66 with the Hypnotist ender." },
+      { frames: "i20", move: "ub+3", launch: true, note: "From the Ashes. Most damage from crouch. ws2* (i22) is −3 if you misjudge the window." },
     ],
   },
   // https://wavu.wiki/t/Dragunov_punishers · https://tekkendocs.com/t8/dragunov
