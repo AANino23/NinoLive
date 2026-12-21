@@ -55,6 +55,7 @@ for (const id of [
   "bob",
   "ling",
   "victor",
+  "nina",
 ] as const) {
   const feng = id === "feng";
   const kit = defence(id);
@@ -244,6 +245,7 @@ for (const id of [
           bob: "rising",
           ling: "rise",
           victor: "oval",
+          nina: "binding",
         }[id],
     ),
   );
@@ -476,6 +478,74 @@ for (const id of [
         );
       }
   }
+  if (id === "nina") {
+    const { recall } = await import("../app/nina/pressure.ts");
+    assert.equal(recall.length, 12);
+    assert.equal(drills.length, 8);
+    // Wavu staples: two qcf+1 pickups, Sway 4 spends the Tornado, four ws1s.
+    const [first] = starters[0].routes;
+    assert.deepEqual(
+      first.steps.map((x) => [x.input, x.event]),
+      [
+        ["d,df,f+1", undefined],
+        ["d,df,f+1", undefined],
+        ["d,db,b+4", "T!"],
+        ["uf+4", undefined],
+        ["ws1", undefined],
+        ["ws1", undefined],
+        ["ws1", undefined],
+        ["ws1", undefined],
+        ["f+1+2", undefined],
+      ],
+    );
+    assert.equal(first.damage, 77);
+    // Openers that already spin them must not spend another Tornado.
+    for (const name of ["ice", "parry"]) {
+      const s = starters.find((x) => x.id === name)!;
+      assert.equal(s.opener.event, "T!", name);
+      for (const route of s.routes)
+        assert(!route.steps.some((x) => x.event === "T!"), name);
+    }
+    // No verified Burst juggle: Heat routes use Heat Dash from the engager only.
+    for (const s of starters) {
+      for (const route of s.routes)
+        assert(!route.steps.some((x) => x.event === "Heat Burst"), s.id);
+      if (s.group === "Heat") assert.equal(s.opener.event, "Heat Dash", s.id);
+    }
+    for (const engager of ["d,df,f+2", "db+1+2", "f+3+4,1", "f,f,F+1+2", "f+4,2"])
+      assert.match(index.get(engager)?.notes ?? "", /Heat Engager/, engager);
+    assert.match(index.get("df+2")?.notes ?? "", /Does not launch crouching/);
+    // Her fast strings start high, so crouching recoveries get mids.
+    for (const move of ["1,4", "b+1,4", "db+1+2"])
+      assert.equal(index.get(move)?.hitLevel?.[0], "h", move);
+    for (const move of ["df+4", "df+1", "f+3+4,1"])
+      assert.equal(index.get(move)?.hitLevel?.[0], "m", move);
+    assert.equal(kit.punish({ ...examples[1], crouches: true })?.input, "d+1");
+    assert.equal(kit.punish({ ...examples[2], crouches: true })?.input, "df+4");
+    assert.equal(kit.punish({ ...examples[3], crouches: true })?.input, "df+1");
+    assert.equal(kit.punish({ ...examples[4], crouches: true })?.input, "f+3+4,1");
+    assert.equal(kit.punish({ ...examples[5], crouches: true })?.input, "df+2");
+    // Okizeme frame data behind the ladder.
+    for (const [move, block] of [
+      ["1,4", "-4"],
+      ["db+1+2", "-14"],
+      ["b+1,4", "-12"],
+      ["f+3+4,1", "-14"],
+      ["df+2", "-7"],
+      ["b+1+4", "-15"],
+      ["db+3+4", "-17"],
+      ["SS.1", "-10"],
+    ])
+      assert.equal(index.get(move)?.block, block, move);
+    assert.equal(kit.plans.Nina[0].move, "SS.1");
+    assert(kit.extra.some(([input]) => input === "b+1+4"));
+    for (const name of TEKKEN_ROSTER)
+      for (const read of kit.plans[name])
+        assert(
+          !/Blue Bolt|Ark Blast|Rapid Bash|Key Smash|Inbound|Jet Upper/.test(read.timing + read.change),
+          name,
+        );
+  }
   if (id === "victor") {
     const { recall } = await import("../app/victor/pressure.ts");
     assert.equal(recall.length, 12);
@@ -638,6 +708,9 @@ for (const id of [
       : id === "ling"
         ? [undefined, "1,d+2", "f+1+2", "b+4,1", "3", "b+1+2", "b+1+2",
             "ws1,4", "ws1,4", "ws1+2,1+2", "ws1+2,1+2", "uf+3", "b+4,1"]
+      : id === "nina"
+        ? [undefined, "1,4", "b+1,4", "b+1,4", "f+3+4,1", "df+2", "db+3+4",
+            "ws4", "ws1,1+2", "FC.df+2", "ws2", "ws3+4", "b+1,4"]
       : id === "victor"
         ? [undefined, "1,1,2", "2,2,2", "uf+1,1", "f+4,1", "df+2", "df+2",
             "ws4", "uf+1,1", "ws3,2", "ws1", "ws1", "uf+1,1"]
@@ -796,6 +869,8 @@ for (const id of [
           ? "uf+3"
           : id === "victor"
           ? "ws1"
+          : id === "nina"
+          ? "ws2"
           : id === "steve"
           ? "FC.df+2"
           : id === "dragunov"

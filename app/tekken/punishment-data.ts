@@ -292,34 +292,24 @@ export const CHARACTER_PROFILES: Record<GuideCharacterId, CharacterPunishProfile
       { frames: "i15", move: "ws1", launch: true, note: "Release down into 1 for a full launch. Keep using it for larger windows unless you have drilled a specific alternative." },
     ],
   },
+  // wavu.wiki/t/Nina_punishers, okizeme.gg/api/nina and TekkenDocs v3.01, checked 2026-12-21.
   nina: {
     displayName: "Nina",
-    whiffPunish: "uf+3 / db+3+4",
+    whiffPunish: "df+2 / b+1+4",
     ladder: [
-      { frames: "i10", move: "1,2", note: "Jab punish. No launch." },
-      { frames: "i12", move: "b+1", note: "Fast high that keeps your turn from -12." },
-      {
-        frames: "i14",
-        move: "uf+3",
-        launch: true,
-        note: "Catapult Kick. Nina's fastest launch punish — take it from -14 up.",
-      },
-      {
-        frames: "i18",
-        move: "db+3+4",
-        launch: true,
-        note: "Geyser Cannon. Bigger launch for clearly -18 or worse gaps.",
-      },
+      { frames: "i10", move: "1,4", note: "Highest damage jab punish. Only +1 on hit. 1,2 is +8 and cancels into sidestep." },
+      { frames: "i11", move: "db+1+2", note: "Heat Engager that wall splats. Her go-to punish for Heat." },
+      { frames: "i12", move: "b+1,4", note: "Long reach, +7 on hit. TekkenDocs' pick when you do not want Heat." },
+      { frames: "i14", move: "f+3+4,1", note: "Two mids, Heat Engager and wall splat. b+3+4,1+2 does more but starts high." },
+      { frames: "i15", move: "df+2", launch: true, note: "Safe normal hit launcher. It does not launch crouching. b+1+4 reaches farther but is −15." },
+      { frames: "i18", move: "db+3+4", launch: true, note: "Geyser Cannon. Long mid for slow or far launchers." },
     ],
     crouchLadder: [
-      { frames: "i11", move: "ws4", note: "Fastest option after blocking a low." },
-      { frames: "i13", move: "ws1", note: "Fast while-standing check, no launch." },
-      {
-        frames: "i15",
-        move: "ws2",
-        launch: true,
-        note: "Palm Uppercut — full combo from -15 lows.",
-      },
+      { frames: "i11", move: "ws4", note: "+7 on hit. ws4,3,1+2 is guaranteed on counter hit." },
+      { frames: "i13", move: "ws1,1+2", note: "Mid then high that wall splats. Amplified in Heat." },
+      { frames: "i14", move: "FC.df+2", note: "Season 3 addition. Deletes grey health and gives some oki." },
+      { frames: "i15", move: "ws2", launch: true, note: "Classic launcher. −13 if blocked." },
+      { frames: "i18", move: "ws3+4", note: "Most damaging and longest range. Launch punishable on block." },
     ],
   },
 };

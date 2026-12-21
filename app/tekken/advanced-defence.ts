@@ -15,7 +15,8 @@ type Player =
   | "bob"
   | "alisa"
   | "ling"
-  | "victor";
+  | "victor"
+  | "nina";
 function answer(id: Player, m: Move): Window | null {
   // A blocked slide floats instead of giving a grounded launch.
   if (
@@ -73,6 +74,32 @@ function answer(id: Player, m: Move): Window | null {
         "b+4,1",
         "Cloud Kick is high and can miss. Both hits of b+4,1 are mid.",
       );
+  }
+  if (id === "nina") {
+    if (crouch && f === 10)
+      return take("hFC.1", "Stay down and take the crouch jab if close.");
+    // 1,4, 1,2, b+1,4 and db+1+2 start high. Her mids still reach a crouching recovery.
+    if (m.crouches && !crouch && f < 15) {
+      if (f < 12)
+        return take(
+          "d+1",
+          "Her fast strings start high. The low jab still hits a crouching recovery if close.",
+        );
+      if (f === 12)
+        return take(
+          "df+4",
+          "Single i12 mid at +7. The b+1,4 and 1,4 highs would pass over a crouching recovery.",
+        );
+      if (f === 13)
+        return take(
+          "df+1",
+          "Single mid. Avoid the high strings against a low recovery.",
+        );
+      return take(
+        "f+3+4,1",
+        "Both hits are mid, so it still hits a crouching recovery. It engages Heat.",
+      );
+    }
   }
   if (id === "victor" && m.crouches && !crouch && f < 15) {
     // 1,1,2, 2,2,2 and f+4,1 start or end high. Both hits of uf+1,1 are mid.
@@ -211,7 +238,8 @@ function readings(id: Player) {
     shaheen = id === "shaheen",
     alisa = id === "alisa",
     ling = id === "ling",
-    victor = id === "victor";
+    victor = id === "victor",
+    nina = id === "nina";
   const quickRise = steve ? "WS.1" : "ws4";
   const jab = punish(10),
     pair = punish(12),
@@ -233,7 +261,9 @@ function readings(id: Player) {
   const low14 = punish(14, true);
   const stagger = kaz ? "ws2" : rise;
   const mid = ling ? "b+1" : bob ? "b+2" : kaz || drag ? "df+4" : fahk ? "3" : feng ? "b+4" : "df+1";
-  const fourteen = victor
+  const fourteen = nina
+    ? "Take f+3+4,1 at −14. Both hits are mid. b+3+4,1+2 does more damage but starts high."
+    : victor
     ? "Take f+4,1 at −14 for Heat. The second hit is high, so use uf+1,1 if they recover crouching."
     : ling
     ? "Take 3 at −14 for the launch. It is high, so use b+4,1 if they recover crouching."
@@ -256,7 +286,9 @@ function readings(id: Player) {
               : feng
                 ? "Take the shoulder at −14. Save the hopkick for −15."
                 : "Buffer forward and neutral, then back with 2. Finish Blue Bolt with 1. Use the shoulder if the launch timing is uncertain.";
-  const lowNote = victor
+  const lowNote = nina
+    ? "Use ws4 at −11, ws1,1+2 at −13, FC.df+2 at −14, ws2 at −15 and ws3+4 at −18."
+    : victor
     ? "Use ws4 at −11, uf+1,1 at −13, ws3,2 at −14 and ws1 at −15."
     : ling
     ? "Use ws1,4 at −12 and −13, ws1+2,1+2 at −14 and −15, and rise into uf+3 at −16. ub+3 does the most from −20."
@@ -1232,6 +1264,104 @@ export function defence(id: Player): DefenceKit {
           "f,F+3",
           "i14 · long reach",
           "Long mid into back turn for whiffs beyond Cloud Kick. Not a launch.",
+        ],
+      ],
+    };
+  }
+  if (id === "nina") {
+    const plans = readings(id);
+    // Mirror reads from the TekkenDocs Season 3 guide (v3.01) defensive tips.
+    plans.Nina.unshift(
+      {
+        cue: "Snakeshot into a cancel",
+        move: "SS.1",
+        action: "Backdash",
+        reply: "whiff",
+        timing:
+          "It is −10 raw but she cancels into crouch dash or Sway to stay plus. Do not mash on it. Backdash so she cannot loop it.",
+        other: "d,df,f+1",
+        change:
+          "If she goes into qcf+1 she is +1 on block. Guard it and take your turn after. On hit SS.1 is +27, so do not try anything.",
+      },
+      {
+        cue: "Jab string into a mid",
+        move: "df+1,2",
+        action: "Duck",
+        reply: "d+1",
+        timing:
+          "Crouch jab beats every option after df+1,2 except the mid extension, which is −14. Take the low jab when you see the string stop.",
+        other: "df+1,2,1+2",
+        alternative: "ws4",
+        change:
+          "If she finishes with the mid extension, block it and launch. Watch for FC.d,DF+4 whenever she is crouching.",
+      },
+      {
+        cue: "Delayed homing string",
+        move: "b+2,2,2",
+        action: "Duck",
+        reply: "ws4",
+        timing:
+          "Block the first two hits. Fuzzy duck the last high and punish with a rising mid if she goes for it.",
+        other: "b+2,2",
+        change:
+          "She can cancel the last hit into sidestep. If you duck and nothing comes, return to guard.",
+      },
+    );
+    return {
+      id,
+      slug: id,
+      player: "Nina",
+      punish: (m) => answer(id, m),
+      plans,
+      launch: {
+        "df+2": "uppercut",
+        "b+1+4": "ivory",
+        "db+3+4": "geyser",
+        ws2: "palm",
+        parry: "parry",
+      },
+      followUp: {
+        "d,df,f+2": ["shutUp", "In Heat"],
+        "db+1+2": ["palmBomb", "In Heat"],
+        "f+3+4,1": ["impact", "In Heat"],
+        "f,f,F+1+2": ["spiral", "In Heat"],
+        "f+4,2": ["aconite", "In Heat"],
+        "d,df,f+1": ["hellbringer", "CH launch"],
+        "f+3": ["siren", "CH launch"],
+        "db+2": ["backhand", "CH launch"],
+        "SS.1+2": ["sidestep", "CH launch"],
+        "SS.4,2": ["tranq", "CH launch"],
+        "1,2,4": ["bermuda", "CH launch"],
+        "d,df,f+3": ["sideslip", "CH slide"],
+        "d,DF+4": ["wipe", "CH low"],
+      },
+      whiff: ["df+2", "b+1+4"],
+      source: "https://wavu.wiki/t/Nina_punishers",
+      extra: [
+        [
+          "b+1+4",
+          "i15 · long reach",
+          "Reverse Ivory Cutter launches crouching and reaches farther than df+2. −15 if blocked, so use it only when it is guaranteed.",
+        ],
+        [
+          "b+3+4,1+2",
+          "i14 · most damage",
+          "Twitch confirmable. Amplified in Heat and splats from very far. TekkenDocs: take it in Heat or near a wall.",
+        ],
+        [
+          "db+3+4",
+          "i18 · long range",
+          "Geyser Cannon. Long mid that leads to big combos. Use it for hellsweeps and slow launchers.",
+        ],
+        [
+          "ws3+4",
+          "i18 · crouching",
+          "Her most damaging and longest-range crouch punish. Launch punishable on block.",
+        ],
+        [
+          "SS.2",
+          "i13~14 · whiff",
+          "Fastest launcher, from sidestep. Evasive, so it also punishes linear moves. −14 on block.",
         ],
       ],
     };

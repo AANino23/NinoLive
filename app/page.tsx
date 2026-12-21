@@ -9,6 +9,12 @@ export const metadata: Metadata = {
 
 const sections = [
   {
+    title: "Nina",
+    href: "/nina",
+    description:
+      "Run Nina’s Tornado combos, cancel SS.1 into crouch dash or Sway, spend Heat on wall-splat guns and pick the right punish for each opponent.",
+  },
+  {
     title: "Victor",
     href: "/victor",
     description:
@@ -89,12 +95,6 @@ const sections = [
     href: "/bryan",
     description:
       "Pick a launcher or counter hit to see Bryan’s combo routes, Heat timing, wall carry, Snake Eyes finishes and Taunt traps.",
-  },
-  {
-    title: "Nina",
-    href: "/nina",
-    description:
-      "Study Nina Williams in Tekken 8 with close-range pressure drills, launch punish notes, matchup reminders, and embedded move clips.",
   },
   {
     title: "Secret Hitler",
