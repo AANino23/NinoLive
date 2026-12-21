@@ -118,6 +118,7 @@ const stanceLabels = new Set([
   "NSS",
   "PAB",
   "PGR",
+  "PRF",
   "RAM",
   "REC",
   "RFS",

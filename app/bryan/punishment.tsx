@@ -35,7 +35,7 @@ type Read = Omit<BryanRead, "reply" | "alternative"> & {
   alternative?: string;
 };
 export type DefenceKit = {
-  id: "bryan" | "roger" | "feng" | "lars" | "fahkumram" | "kazuya" | "steve" | "dragunov" | "law" | "shaheen" | "alisa" | "bob" | "ling";
+  id: "bryan" | "roger" | "feng" | "lars" | "fahkumram" | "kazuya" | "steve" | "dragunov" | "law" | "shaheen" | "alisa" | "bob" | "ling" | "victor";
   slug: string;
   player: string;
   punish: typeof punish;

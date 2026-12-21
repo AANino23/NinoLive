@@ -14,7 +14,8 @@ type Player =
   | "shaheen"
   | "bob"
   | "alisa"
-  | "ling";
+  | "ling"
+  | "victor";
 function answer(id: Player, m: Move): Window | null {
   // A blocked slide floats instead of giving a grounded launch.
   if (
@@ -72,6 +73,19 @@ function answer(id: Player, m: Move): Window | null {
         "b+4,1",
         "Cloud Kick is high and can miss. Both hits of b+4,1 are mid.",
       );
+  }
+  if (id === "victor" && m.crouches && !crouch && f < 15) {
+    // 1,1,2, 2,2,2 and f+4,1 start or end high. Both hits of uf+1,1 are mid.
+    if (f < 11) return null;
+    if (f < 13)
+      return take(
+        "db+2",
+        "His punish strings start high. The i11 crouch punch still hits a crouching recovery.",
+      );
+    return take(
+      "uf+1,1",
+      "Both hits are mid, so it still hits a crouching recovery. 30 damage and +15gc.",
+    );
   }
   if (crouch && f === 10)
     return take(
@@ -196,7 +210,8 @@ function readings(id: Player) {
   const law = id === "law",
     shaheen = id === "shaheen",
     alisa = id === "alisa",
-    ling = id === "ling";
+    ling = id === "ling",
+    victor = id === "victor";
   const quickRise = steve ? "WS.1" : "ws4";
   const jab = punish(10),
     pair = punish(12),
@@ -210,13 +225,17 @@ function readings(id: Player) {
   // Xiaoyu's d+1 is Sunset Fan, so her quick duck under a high is d+2.
   const crouchJab = ling
     ? "d+2"
+    : victor
+    ? "db+2"
     : bob || law || shaheen || fahk || steve || drag
       ? "db+1"
       : "d+1";
   const low14 = punish(14, true);
   const stagger = kaz ? "ws2" : rise;
   const mid = ling ? "b+1" : bob ? "b+2" : kaz || drag ? "df+4" : fahk ? "3" : feng ? "b+4" : "df+1";
-  const fourteen = ling
+  const fourteen = victor
+    ? "Take f+4,1 at −14 for Heat. The second hit is high, so use uf+1,1 if they recover crouching."
+    : ling
     ? "Take 3 at −14 for the launch. It is high, so use b+4,1 if they recover crouching."
     : bob
     ? "Against standing recovery use d+1+2,2,1 at −14 and −15. Catch low recovery with b+2,1."
@@ -237,7 +256,9 @@ function readings(id: Player) {
               : feng
                 ? "Take the shoulder at −14. Save the hopkick for −15."
                 : "Buffer forward and neutral, then back with 2. Finish Blue Bolt with 1. Use the shoulder if the launch timing is uncertain.";
-  const lowNote = ling
+  const lowNote = victor
+    ? "Use ws4 at −11, uf+1,1 at −13, ws3,2 at −14 and ws1 at −15."
+    : ling
     ? "Use ws1,4 at −12 and −13, ws1+2,1+2 at −14 and −15, and rise into uf+3 at −16. ub+3 does the most from −20."
     : bob
     ? "At −13 use ws1,2 for Heat. Launch grounded recovery at −14 with ws2,1."
@@ -740,6 +761,17 @@ function readings(id: Player) {
     // The hatchet is only −13, too short for the i16 rising launch.
     slots.Bryan["qcb+3"][1] = undefined;
   }
+  if (victor) {
+    slots.Dragunov["b+4,2,1"][2] =
+      "Stand through the mids and duck the final high. Rise into ws1 as the arm passes. If he enters Sneak, keep guarding.";
+    slots.Shaheen["d+3"][2] =
+      "From the low into Stealth Step he has +4. Block the plain low at −14 and take ws3,2. Do not press into his stance high.";
+    // The hatchet is only −13, too short for the i15 rising launch.
+    slots.Bryan["qcb+3"][1] = undefined;
+    // Wavu's tricky-move table: b+3,1 reaches a Deathfist that slides away.
+    slots.Paul["qcf+2"][2] =
+      "With Paul pinned and no pushback, launch with df+2 at −17. If he slides away, b+3,1 reaches farther. At the tip, dash guard.";
+  }
   if (bob) {
     // Specific reach, recovery and string exceptions to the standing ladder.
     slots.Alisa["b+3+4"] = [
@@ -805,12 +837,17 @@ function readings(id: Player) {
     bears["1,1,1"][0] = "f,n,d,df+1";
   }
   const adapt = (text: string) => {
-    if (!steve && !drag && !law && !shaheen && !alisa && !bob && !ling)
+    if (!steve && !drag && !law && !shaheen && !alisa && !bob && !ling && !victor)
       return text;
     const common = text
       .replaceAll("i12 pair", "i12 punish")
       .replaceAll("jab pair", "jab punish")
       .replaceAll("i13 pair", "i13 punish");
+    if (victor)
+      return common
+        .replaceAll("Down jab", "db+2")
+        .replaceAll("down jab", "db+2")
+        .replaceAll("crouch jab", "db+2");
     if (ling)
       return common
         .replaceAll("Down jab", "d+2")
@@ -1195,6 +1232,90 @@ export function defence(id: Player): DefenceKit {
           "f,F+3",
           "i14 · long reach",
           "Long mid into back turn for whiffs beyond Cloud Kick. Not a launch.",
+        ],
+      ],
+    };
+  }
+  if (id === "victor") {
+    const plans = readings(id);
+    // Mirror reads from the TekkenDocs Season 3 guide and anti-strat.
+    plans.Victor.unshift(
+      {
+        cue: "Amour Shaft into Iai",
+        move: "d,df,f+2",
+        action: "Interrupt",
+        reply: "1+3",
+        timing:
+          "It always enters Iai at −3 on block. He cannot guard in Iai, so throw at once. Only IAI.d and IAI.f escape.",
+        other: "IAI.3",
+        change:
+          "Do not duck and wait. IAI.3 power crushes a late button. Throw or jab straight away.",
+      },
+      {
+        cue: "2,1 into Perfumer",
+        move: "2,1",
+        action: "Interrupt",
+        reply: "df+1",
+        timing:
+          "Holding f after a blocked 2,1 leaves him −4 in Perfumer. Check with df+1 before PRF.2,2 starts.",
+        other: "PRF.1",
+        alternative: "ws4",
+        change:
+          "If he stays back and throws the low, block it at −12 and take ws4.",
+      },
+    );
+    return {
+      id,
+      slug: id,
+      player: "Victor",
+      punish: (m) => answer(id, m),
+      plans,
+      launch: {
+        "df+2": "arcadia",
+        ws1: "oval",
+        "f,F+2": "carnwennan",
+        "uf+4": "hop",
+        parry: "parry",
+      },
+      followUp: {
+        "f+4,1": ["cameo", "In Heat"],
+        "f+1+2": ["durandal", "In Heat"],
+        "b+1+2": ["failnaught", "In Heat"],
+        "1+2": ["eden", "CH launch"],
+        "db+4": ["sweep", "CH launch"],
+      },
+      whiff: ["df+2", "b+3,1"],
+      source: "https://wavu.wiki/t/Victor_punishers",
+      extra: [
+        [
+          "b+3,1",
+          "i17 · pushback",
+          "Caval. 40 damage and two mids. TekkenDocs uses it for punishable moves with big pushback, where df+2 falls short.",
+        ],
+        [
+          "2,1",
+          "i12 · Perfumer",
+          "Two highs, +5 on hit. Hold f for Perfumer at +7. 2,2,2 does more damage and goes to Iai.",
+        ],
+        [
+          "df+4,2",
+          "i13 · Iai",
+          "Mid then high for 31. Wall crush on hit and into Iai at +4.",
+        ],
+        [
+          "ws1+2",
+          "i13 · rising",
+          "Two mids, +8. Hold f for Perfumer only after confirming the hit. uf+1,1 does more.",
+        ],
+        [
+          "uf+4",
+          "i15 · Tornado",
+          "Hopkick launch. TekkenDocs: 8 more than ws1 but it spins them at once, so the combo is worse. −19 if blocked.",
+        ],
+        [
+          "df+3+4",
+          "i14 · balcony",
+          "Shoulder. TekkenDocs: less damage than f+4,1. Take it when you want the balcony break.",
         ],
       ],
     };

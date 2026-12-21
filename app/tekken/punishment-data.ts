@@ -169,34 +169,22 @@ export const CHARACTER_PROFILES: Record<GuideCharacterId, CharacterPunishProfile
       { frames: "i16", move: "ws2", launch: true, note: "Demon God Fist saves Tornado. At −15 or on a late block take Twin Pistons." },
     ],
   },
+  // wavu.wiki/t/Victor_punishers, okizeme.gg/api/victor and TekkenDocs v3.00.02, checked 2026-12-21.
   victor: {
     displayName: "Victor Chevalier",
-    whiffPunish: "f+2 / f,f,F+2",
+    whiffPunish: "df+2 / b+3,1",
     ladder: [
-      { frames: "i10", move: "1,2", note: "Jab punish. No launch." },
-      {
-        frames: "i13",
-        move: "ws4",
-        launch: true,
-        note: "While-standing launcher — take the full combo from -13.",
-      },
-      {
-        frames: "i15",
-        move: "df+2",
-        launch: true,
-        note: "Arcadia hopkick. Victor's bread-and-butter launch punish.",
-      },
-      {
-        frames: "i15",
-        move: "uf+2",
-        launch: true,
-        note: "Alternate i15 launcher when df+2 spacing is wrong.",
-      },
+      { frames: "i10", move: "1,1,2", note: "Three highs for 22 and +3. Hold forward on the last hit for Perfumer at +7." },
+      { frames: "i12", move: "2,2,2", note: "32 damage into Iai. The opener is high. Wall crush on hit. 2,1 is the Perfumer option." },
+      { frames: "i13", move: "uf+1,1", note: "Two mids for 30 and +15gc. Also the answer when they recover crouching. Splats at the wall." },
+      { frames: "i14", move: "f+4,1", note: "Heat Engager for 36. The second hit is high, so use uf+1,1 against a crouching recovery." },
+      { frames: "i15", move: "df+2", launch: true, note: "Arcadia. Mid launch, 73 with Wavu's knee route. Wavu: full combo at closer ranges only. Use b+3,1 at −17 when pushback leaves them out of reach." },
     ],
     crouchLadder: [
-      { frames: "i11", move: "ws4", note: "Fastest while-standing option after blocking a low." },
-      { frames: "i13", move: "ws2", note: "Mid check from crouch, no launch." },
-      { frames: "i15", move: "ws3", launch: true, note: "Launches any low that is -15 or worse." },
+      { frames: "i11", move: "ws4", note: "Praise Smash, 16 damage and +5." },
+      { frames: "i13", move: "uf+1,1", note: "TekkenDocs' go-to −13 rising punish. ws1+2 does less but holds f into Perfumer." },
+      { frames: "i14", move: "ws3,2", note: "Knockdown. TekkenDocs: 9 more than uf+1,1." },
+      { frames: "i15", move: "ws1", launch: true, note: "Oval Cut. Rising launch, 79 with Wavu's knee route." },
     ],
   },
   // Wavu Bob punishers and the Okizeme move feed, checked 19 December 2026.

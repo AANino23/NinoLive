@@ -9,6 +9,12 @@ export const metadata: Metadata = {
 
 const sections = [
   {
+    title: "Victor",
+    href: "/victor",
+    description:
+      "Loop Victor’s Iai and Perfumer combos, time the Heat Burst after the Tornado, run stance mix-ups at the wall and pick the right punish for each opponent.",
+  },
+  {
     title: "Ling Xiaoyu",
     href: "/ling",
     description:
@@ -71,12 +77,6 @@ const sections = [
     href: "/law",
     description:
       "Time Law’s Dragon Sign transitions, route counter hits and choose the right wall finish or slide follow-up.",
-  },
-  {
-    title: "Victor",
-    href: "/victor",
-    description:
-      "Study Victor in Tekken 8 with perfumer stance drills, iai flash notes, matchup reminders, and embedded move clips.",
   },
   {
     title: "Lars",

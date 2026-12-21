@@ -54,6 +54,7 @@ for (const id of [
   "alisa",
   "bob",
   "ling",
+  "victor",
 ] as const) {
   const feng = id === "feng";
   const kit = defence(id);
@@ -242,6 +243,7 @@ for (const id of [
           alisa: "pickup",
           bob: "rising",
           ling: "rise",
+          victor: "oval",
         }[id],
     ),
   );
@@ -474,6 +476,96 @@ for (const id of [
         );
       }
   }
+  if (id === "victor") {
+    const { recall } = await import("../app/victor/pressure.ts");
+    assert.equal(recall.length, 12);
+    assert.equal(drills.length, 8);
+    // Wavu staple: the IAI.2 after PRF.2,2 spends the Tornado, then Caval.
+    const [first] = starters[0].routes;
+    assert.deepEqual(
+      first.steps.map((x) => [x.input, x.event]),
+      [
+        ["df+4,2", undefined],
+        ["IAI.4,2", undefined],
+        ["df+3", undefined],
+        ["db+1,1~F", undefined],
+        ["PRF.2,2", undefined],
+        ["IAI.2", "T!"],
+        ["b+3,1", undefined],
+      ],
+    );
+    // Wavu lists df+2 at 14 and the knee route at +59.
+    assert.equal(first.damage, 73);
+    assert.equal(starters.find((s) => s.id === "oval")!.routes[0].damage, 79);
+    // Burst → Dash: Burst straight after the IAI.2 Tornado, ten hits in.
+    const dash = starters[0].routes.find((r) => r.label === "Burst → Dash")!;
+    const seq = [starters[0].opener, ...dash.steps];
+    const at = seq.findIndex((x) => x.event === "Heat Burst");
+    assert.equal(seq[at - 1].input, "IAI.2");
+    assert.equal(seq[at - 1].event, "T!");
+    assert.equal(
+      seq
+        .slice(0, at)
+        .reduce(
+          (n, x) =>
+            n + (x.count ?? x.input.split(",").filter((i) => /[1-4]/.test(i)).length),
+          0,
+        ),
+      10,
+    );
+    // Openers that already spin them must not spend another Tornado.
+    for (const name of ["parry", "polite", "running", "hop"]) {
+      const s = starters.find((x) => x.id === name)!;
+      assert.equal(s.opener.event, "T!", name);
+      for (const route of s.routes)
+        assert(!route.steps.some((x) => x.event === "T!"), name);
+    }
+    // The three Heat Dash launchers share Wavu's ws2 pickup.
+    const dashed = starters.find((s) => s.id === "durandal")!;
+    for (const name of ["llawfrodedd", "gentleman"])
+      assert(
+        sameRoutes(starters, dashed, dashed.routes[0]).some((x) => x.other.id === name),
+        name,
+      );
+    for (const engager of ["f+4,1", "f+1+2", "d+2", "PRF.3", "IAI.d+1"])
+      assert.match(index.get(engager)?.notes ?? "", /Heat Engager/, engager);
+    // Okizeme frame data behind the ladder and stance reads.
+    for (const [move, block] of [
+      ["df+2", "-14"],
+      ["ws1", "-16"],
+      ["uf+1,1", "-14"],
+      ["d,df,f+2", "-3"],
+      ["IAI.d+1+2", "-29"],
+      ["PRF.1+2", "+6"],
+    ])
+      assert.equal(index.get(move)?.block, block, move);
+    for (const move of ["1,1,2", "2,2,2"])
+      assert.equal(index.get(move)?.hitLevel?.[0], "h", move);
+    assert.equal(index.get("f+4,1")?.hitLevel, "m, h");
+    assert.equal(index.get("uf+1,1")?.hitLevel, "m, m");
+    // His punish strings start high, so crouching recoveries get mids.
+    assert.equal(kit.punish({ ...examples[1], crouches: true }), null);
+    assert.equal(kit.punish({ ...examples[2], crouches: true })?.input, "db+2");
+    assert.equal(kit.punish({ ...examples[4], crouches: true })?.input, "uf+1,1");
+    assert.equal(kit.punish({ ...examples[5], block: "-17" })?.input, "df+2");
+    assert.equal(kit.punish({ ...examples[10], block: "-14" })?.input, "ws3,2");
+    // His d+1 is a slow weapon low. Ducking a high uses db+2.
+    assert.equal(kit.plans.Reina.find((p) => p.move === "1,2,3,4")?.reply, "db+2");
+    assert.equal(kit.plans.Bryan.find((p) => p.move === "qcb+3")?.reply, "uf+1,1");
+    assert.equal(kit.plans.Bryan.find((p) => p.move === "qcb+3")?.alternative, undefined);
+    assert.equal(kit.plans.Victor[0].move, "d,df,f+2");
+    assert.equal(kit.plans.Victor[0].reply, "1+3");
+    assert.equal(kit.plans.Victor[1].reply, "df+1");
+    assert(kit.extra.some(([input]) => input === "b+3,1"));
+    for (const name of TEKKEN_ROSTER)
+      for (const read of kit.plans[name]) {
+        assert.notEqual(read.reply, "d+1", name);
+        assert(
+          !/Blue Bolt|Ark Blast|Rapid Bash|Key Smash|Inbound|uf\+3|b\+1\+2 launches/.test(read.timing + read.change),
+          name,
+        );
+      }
+  }
   if (id === "law" || id === "shaheen") {
     const law = id === "law";
     const { recall } = await import(`../app/${id}/pressure.ts`);
@@ -546,6 +638,9 @@ for (const id of [
       : id === "ling"
         ? [undefined, "1,d+2", "f+1+2", "b+4,1", "3", "b+1+2", "b+1+2",
             "ws1,4", "ws1,4", "ws1+2,1+2", "ws1+2,1+2", "uf+3", "b+4,1"]
+      : id === "victor"
+        ? [undefined, "1,1,2", "2,2,2", "uf+1,1", "f+4,1", "df+2", "df+2",
+            "ws4", "uf+1,1", "ws3,2", "ws1", "ws1", "uf+1,1"]
       : id === "alisa"
         ? [
             undefined,
@@ -699,6 +794,8 @@ for (const id of [
           ? "uf+4,4"
           : id === "ling"
           ? "uf+3"
+          : id === "victor"
+          ? "ws1"
           : id === "steve"
           ? "FC.df+2"
           : id === "dragunov"
