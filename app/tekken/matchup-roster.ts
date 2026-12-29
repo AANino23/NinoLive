@@ -14,10 +14,24 @@ export const TEKKEN_ROSTER = [
 ] as const;
 
 export const GUIDE_FIGHTERS: Record<GuideCharacterId, string> = {
-  alisa: "Alisa", bob: "Bob", bryan: "Bryan", dragunov: "Dragunov", fahkumram: "Fahkumram",
-  feng: "Feng", kazuya: "Kazuya", lars: "Lars", law: "Law", ling: "Xiaoyu",
-  shaheen: "Shaheen", steve: "Steve", victor: "Victor",
+  alisa: "Alisa",
+  bob: "Bob",
+  bryan: "Bryan",
+  dragunov: "Dragunov",
+  fahkumram: "Fahkumram",
+  feng: "Feng",
+  kazuya: "Kazuya",
+  lars: "Lars",
+  law: "Law",
+  ling: "Xiaoyu",
+  shaheen: "Shaheen",
+  steve: "Steve",
+  victor: "Victor",
   roger: "Roger Jr.",
+  anna: "Anna",
+  "armor-king": "Armor King",
+  asuka: "Asuka",
+  azucena: "Azucena",
   nina: "Nina",
 };
 

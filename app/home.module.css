@@ -504,6 +504,10 @@
   --size: 86%;
   --right: -6%;
 }
+.fighter[data-fighter="anna"] { --tone: #e8809c; }
+.fighter[data-fighter="armor-king"] { --tone: #91a1d1; }
+.fighter[data-fighter="asuka"] { --tone: #74bfea; }
+.fighter[data-fighter="azucena"] { --tone: #4dc7ac; }
 .fighter[data-fighter="nina"] {
   --tone: #b68bd0;
 }
@@ -1073,4 +1077,9 @@
   .link:hover .open svg {
     transform: none;
   }
+}
+
+.fighter[data-fighter="anna"] .portrait img,
+.fighter[data-fighter="armor-king"] .portrait img {
+  clip-path: polygon(0 0, 66% 0, 66% 18%, 100% 18%, 100% 100%, 0 100%);
 }

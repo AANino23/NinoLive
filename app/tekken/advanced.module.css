@@ -104,12 +104,20 @@
   --surface: #f3effc;
   --line-accent: #b6a1e3;
 }
+.anna.anna.anna { --red: #a01e44; --surface: #fff0f3; --line-accent: #e8809c; }
+.armorking.armorking.armorking { --red: #394979; --surface: #f0f1ff; --line-accent: #91a1d1; }
+.asuka.asuka.asuka { --red: #126194; --surface: #eaf6ff; --line-accent: #74bfea; }
+.azucena.azucena.azucena { --red: #09665f; --surface: #e6faf6; --line-accent: #4dc7ac; }
 .nina.nina.nina {
   --red: #8f1f57;
   --surface: #fdeff6;
   --line-accent: #e49bbd;
 }
 .bob h1,
+.anna h1,
+.armorking h1,
+.asuka h1,
+.azucena h1,
 .nina h1,
 .victor h1,
 .ling h1,
@@ -119,10 +127,10 @@
 .dragunov h1 {
   font-size: clamp(28px, 8vw, 60px);
 }
-:is(.steve, .dragunov, .law, .shaheen, .alisa, .bob, .ling, .victor, .nina) [data-kind="Cancel"] {
+:is(.steve, .dragunov, .law, .shaheen, .alisa, .bob, .ling, .victor, .nina, .anna, .armorking, .asuka, .azucena) [data-kind="Cancel"] {
   background: #fff4d8;
   box-shadow: inset 0 0 0 1px #dbb958;
 }
-:is(.steve, .dragunov, .law, .shaheen, .alisa, .bob, .ling, .victor, .nina) [data-kind="Stance"] {
+:is(.steve, .dragunov, .law, .shaheen, .alisa, .bob, .ling, .victor, .nina, .anna, .armorking, .asuka, .azucena) [data-kind="Stance"] {
   background: var(--surface);
 }

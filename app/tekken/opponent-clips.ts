@@ -64,6 +64,10 @@ export const GUIDE_OKIZEME_SLUGS: Record<GuideCharacterId, string> = {
   lars: "lars",
   bryan: "bryan",
   roger: "roger-jr",
+  anna: "anna",
+  "armor-king": "armor-king",
+  asuka: "asuka",
+  azucena: "azucena",
   nina: "nina",
 };
 

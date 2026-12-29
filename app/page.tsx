@@ -9,6 +9,30 @@ export const metadata: Metadata = {
 
 const sections = [
   {
+    title: "Anna",
+    href: "/anna",
+    description:
+      "Turn a crouch mix-up into a Hammer juggle, switch out of Tom and choose damage or debuff at the wall.",
+  },
+  {
+    title: "Armor King",
+    href: "/armor-king",
+    description:
+      "Loop crouch dash cancels, choose the right air throw and turn a blocked low into a Heat Dash stomp.",
+  },
+  {
+    title: "Asuka",
+    href: "/asuka",
+    description:
+      "Convert long whiffs, bank Naniwa Gusto and spot when a four-hit Tornado leaves room for Burst.",
+  },
+  {
+    title: "Azucena",
+    href: "/azucena",
+    description:
+      "Loop back turn into Libertador, time a pre-Tornado Burst and shorten your ender after seven hits.",
+  },
+  {
     title: "Nina",
     href: "/nina",
     description:

@@ -910,3 +910,58 @@ for (const suffix of ["1", "2", "1+2"]) {
 assert.deepEqual(clipStorageKeys("bryan", "d,db,b+3"), ["d,db,b+3", "qcb+3"]);
 
 assert.deepEqual(clipStorageKeys("dragunov", "PGR.2"), ["PGR.2", "3+4,2"]);
+
+for (const [id, standing, rising, burst] of [
+  ["anna", "df+2", "ws2", "HAM.3~B"],
+  ["armor-king", "uf+4", "ws1", "f+1+2~F"],
+  ["asuka", "df+2", "ws3", "uf+3"],
+  ["azucena", "df+2", "ws2", "d+4,1~2"],
+] as const) {
+  const {
+    starters,
+    walls,
+    carry,
+    sources,
+  }: Pick<Guide, "starters" | "walls" | "carry" | "sources"> = await import(
+    "../app/" + id + "/routes.ts"
+  );
+  const {
+    positions,
+    wake,
+    recall,
+  }: Pick<Guide, "positions" | "wake" | "recall"> = await import(
+    "../app/" + id + "/pressure.ts"
+  );
+  const kit = defence(id);
+  const keys = new Set(starters.map((x) => x.id));
+  assert.equal(keys.size, starters.length);
+  for (const g of groups) assert(starters.some((x) => x.group === g));
+  for (const command of [standing, rising, "parry"])
+    assert(keys.has(kit.launch[command]));
+  for (const ref of Object.values(kit.followUp ?? {})) assert(keys.has(ref[0]));
+  for (const p of [...positions.map((p) => p.choices), ...Object.values(wake)])
+    for (const c of p) if (c[3]) assert(keys.has(c[3]));
+  assert((recall?.length ?? 0) >= 10);
+  for (const c of carry) assert(walls[c.wall]);
+  for (const opponent of TEKKEN_ROSTER) assert(kit.plans[opponent].length >= 2);
+  const routes = starters.flatMap((x) => x.routes);
+  for (const r of [...routes, ...walls])
+    assert(r.steps.length && sources[r.ref]);
+  assert(
+    routes.some((r) =>
+      r.steps.some(
+        (s, i) => s.event === "Heat Burst" && r.steps[i - 1]?.input === burst,
+      ),
+    ),
+  );
+  assert.equal(kit.punish(examples[5])?.input, standing);
+  console.log(
+    id,
+    starters.length,
+    "starters",
+    routes.length,
+    "routes",
+    walls.length,
+    "walls",
+  );
+}

@@ -16,7 +16,7 @@ export type GuideCharacterId =
   | "lars"
   | "bryan"
   | "roger"
-  | "nina";
+  | "nina" | "anna" | "armor-king" | "asuka" | "azucena";
 
 export type PunishTier = {
   frames: string;
@@ -49,6 +49,223 @@ export type CharacterPunishProfile = {
 };
 
 export const CHARACTER_PROFILES: Record<GuideCharacterId, CharacterPunishProfile> = {
+  anna: {
+    displayName: "Anna",
+    ladder: [
+      {
+        frames: "i10",
+        move: "2,3",
+        note: "Finish in Chaos Judgement at +8.",
+        launch: false,
+      },
+      {
+        frames: "i13",
+        move: "b+2,2",
+        note: "Both high. Take df+1 if they stay low.",
+        launch: false,
+      },
+      {
+        frames: "i14",
+        move: "3,2",
+        note: "Two mids leave them crouching.",
+        launch: false,
+      },
+      {
+        frames: "i15",
+        move: "df+2",
+        note: "Launches crouching too.",
+        launch: false,
+      },
+    ],
+    crouchLadder: [
+      {
+        frames: "i11",
+        move: "ws3",
+        note: "+8 into Chaos Judgement.",
+        launch: false,
+      },
+      {
+        frames: "i13",
+        move: "ws1,2",
+        note: "Two mids for the short window.",
+        launch: false,
+      },
+      {
+        frames: "i16",
+        move: "ws2",
+        note: "Full lift after a stagger.",
+        launch: false,
+      },
+    ],
+    whiffPunish: "df+2 / uf+4",
+  },
+  "armor-king": {
+    displayName: "Armor King",
+    ladder: [
+      { frames: "i10", move: "2,1", note: "High into mid, +7.", launch: false },
+      {
+        frames: "i12",
+        move: "b+1,2",
+        note: "Take +8 before the throw read.",
+        launch: false,
+      },
+      {
+        frames: "i13",
+        move: "f+1+4",
+        note: "Reach for a knockdown. Do not throw this out on guard.",
+        launch: false,
+      },
+      {
+        frames: "i14",
+        move: "db+2,3",
+        note: "Two mids. The high alternative can miss.",
+        launch: false,
+      },
+      {
+        frames: "i15",
+        move: "uf+4",
+        note: "Hopkick for grounded recovery.",
+        launch: false,
+      },
+    ],
+    crouchLadder: [
+      {
+        frames: "i11",
+        move: "ws4",
+        note: "Float a slide instead of launching.",
+        launch: false,
+      },
+      {
+        frames: "i12",
+        move: "ws2",
+        note: "Stop on normal hit.",
+        launch: false,
+      },
+      {
+        frames: "i13",
+        move: "ws3,1",
+        note: "Two mids engage Heat.",
+        launch: false,
+      },
+      { frames: "i15", move: "ws1", note: "Full launch.", launch: false },
+    ],
+    whiffPunish: "f,n,d,df+2 / f+1+4",
+  },
+  asuka: {
+    displayName: "Asuka",
+    ladder: [
+      {
+        frames: "i10",
+        move: "1,2",
+        note: "+6. Keep the extension in reserve.",
+        launch: false,
+      },
+      {
+        frames: "i12",
+        move: "2,3",
+        note: "Knock down at close range.",
+        launch: false,
+      },
+      {
+        frames: "i13",
+        move: "uf+1,2",
+        note: "High opener, so confirm standing recovery.",
+        launch: false,
+      },
+      {
+        frames: "i14",
+        move: "uf+2",
+        note: "Attack throw on standing front hit.",
+        launch: false,
+      },
+      {
+        frames: "i15",
+        move: "df+2",
+        note: "Safe but no crouch launch.",
+        launch: false,
+      },
+      {
+        frames: "i16",
+        move: "1+2",
+        note: "Lift crouching targets.",
+        launch: false,
+      },
+      {
+        frames: "i17",
+        move: "f+2",
+        note: "Long reach for pushback.",
+        launch: false,
+      },
+    ],
+    crouchLadder: [
+      {
+        frames: "i11",
+        move: "ws4",
+        note: "+8. Fast rising mid.",
+        launch: false,
+      },
+      {
+        frames: "i13",
+        move: "ws2,1",
+        note: "Use on upright recovery.",
+        launch: false,
+      },
+      {
+        frames: "i14",
+        move: "ws1,4",
+        note: "Follow with f+3+4.",
+        launch: false,
+      },
+      { frames: "i18", move: "ws3", note: "Full rising combo.", launch: false },
+    ],
+    whiffPunish: "f+2 / df+2",
+  },
+  azucena: {
+    displayName: "Azucena",
+    ladder: [
+      {
+        frames: "i10",
+        move: "1,2",
+        note: "Take +8. At −14 on block this needs a confirmed window.",
+        launch: false,
+      },
+      { frames: "i12", move: "4,1", note: "Back turn at +4.", launch: false },
+      {
+        frames: "i13",
+        move: "df+1,4",
+        note: "Check that the high will connect.",
+        launch: false,
+      },
+      {
+        frames: "i14",
+        move: "3,2",
+        note: "Two mids. Use 3,3 to engage Heat on standing recovery.",
+        launch: false,
+      },
+      {
+        frames: "i15",
+        move: "df+2",
+        note: "Launch even on crouching recovery.",
+        launch: false,
+      },
+    ],
+    crouchLadder: [
+      {
+        frames: "i11",
+        move: "ws4,1",
+        note: "Float a slide or take +6.",
+        launch: false,
+      },
+      {
+        frames: "i13",
+        move: "ws1",
+        note: "Stay mid on low recovery.",
+        launch: false,
+      },
+      { frames: "i15", move: "ws2", note: "Full launch.", launch: false },
+    ],
+    whiffPunish: "df+2 / f+1+2",
+  },
   roger: {
     displayName: "Roger Jr.",
     whiffPunish: "uf+4 / f,F+2",

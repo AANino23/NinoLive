@@ -29,6 +29,10 @@ function readPreferences(): Preferences {
 }
 
 const aliases: Record<string, string> = {
+  anna: "Anna Williams",
+  "armor-king": "Armour King AK ArmorKing",
+  asuka: "Asuka Kazama",
+  azucena: "Azucena Milagros Ortiz Castillo",
   alisa: "Alisa Bosconovitch",
   bob: "Robert Richards",
   bryan: "Bryan Fury",

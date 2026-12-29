@@ -16,19 +16,175 @@ type Player =
   | "alisa"
   | "ling"
   | "victor"
-  | "nina";
+  | "nina"
+  | "anna"
+  | "armor-king"
+  | "asuka"
+  | "azucena";
+const additions: Record<
+  "anna" | "armor-king" | "asuka" | "azucena",
+  Pick<
+    DefenceKit,
+    "player" | "slug" | "launch" | "followUp" | "whiff" | "source" | "extra"
+  >
+> = {
+  anna: {
+    player: "Anna",
+    slug: "anna",
+    launch: {
+      parry: "parry",
+      "df+2": "upper",
+      "SS.1+2": "step",
+      ws2: "rise",
+      "uf+4": "hop",
+      "CJM.uf+4": "chaos",
+      "FC.df+2": "sweep",
+      "db+3": "snake",
+      "d,df,f+2,1": "arrow",
+    },
+    followUp: {
+      "1,2,4": ["jab", "CH conversion"],
+      "df+3,2,4": ["kick", "CH conversion"],
+      "uf+2": ["hammer", "CH conversion"],
+      "2,2": ["sting", "CH conversion"],
+      "d,df,f+1": ["palm", "CH conversion"],
+      "FC.df+1": ["cat", "In Heat"],
+      "f,F+3,2": ["pipe", "In Heat"],
+      "3+4": ["hip", "In Heat"],
+      "HAM.1": ["bow", "In Heat"],
+      "CJM.2,1": ["carmine", "In Heat"],
+    },
+    whiff: ["df+2", "uf+4"],
+    source: "https://wavu.wiki/t/Anna_punishers",
+    extra: [
+      ["3,2", "i14 · standing", "Two mids leave them crouching."],
+      ["ws2", "i16 · rising", "Full lift after a stagger."],
+    ],
+  },
+  "armor-king": {
+    player: "Armor King",
+    slug: "armor-king",
+    launch: {
+      parry: "parry",
+      "uf+4": "hop",
+      ws1: "rise",
+      "f,n,d,df+2": "dark",
+      "b+3": "toll",
+      "uf+2,1": "twin",
+      "u+1+2": "jump",
+    },
+    followUp: {
+      "uf+3": ["knee", "CH conversion"],
+      "db+3": ["low", "CH conversion"],
+      "H.ub+1+2*": ["charge", "In Heat"],
+      "df+2": ["elbow", "CH conversion"],
+      "4,3": ["kick", "CH conversion"],
+      "f+2,1": ["punch", "In Heat"],
+      "f,F+4": ["boot", "In Heat"],
+    },
+    whiff: ["f,n,d,df+2", "f+1+4"],
+    source: "https://wavu.wiki/t/Armor_King_punishers",
+    extra: [
+      ["db+2,3", "i14 · standing", "Two mids. The high alternative can miss."],
+      ["ws1", "i15 · rising", "Full launch."],
+    ],
+  },
+  asuka: {
+    player: "Asuka",
+    slug: "asuka",
+    launch: {
+      parry: "parry",
+      "df+2": "upper",
+      "f+2": "whiff",
+      ws3: "rise",
+      "1+2": "palm",
+      "uf+4": "hop",
+      "b+3": "back",
+      "f+4": "homing",
+      "ws1,4": "rising",
+    },
+    followUp: {
+      "b+4": ["knee", "CH conversion"],
+      "d+3+4": ["can", "CH conversion"],
+      "df+1,4": ["check", "CH conversion"],
+      "uf+3": ["jump", "CH conversion"],
+      "SS.4": ["side", "CH conversion"],
+      "f,F+1+2": ["chflip", "CH conversion"],
+      "f,f,F+1+2": ["run", "CH conversion"],
+      "d+2": ["hammer", "In Heat"],
+      "db+1,2": ["swallow", "In Heat"],
+      "f,F+2,1": ["shift", "In Heat"],
+    },
+    whiff: ["f+2", "df+2"],
+    source: "https://wavu.wiki/t/Asuka_punishers",
+    extra: [
+      ["1+2", "i16 · standing", "Lift crouching targets."],
+      ["ws3", "i18 · rising", "Full rising combo."],
+    ],
+  },
+  azucena: {
+    player: "Azucena",
+    slug: "azucena",
+    launch: {
+      parry: "parry",
+      "df+2": "upper",
+      ws2: "rise",
+      "db+1+2": "ground",
+      "f,F+3": "kick",
+      "LIB.1+2": "lib",
+      "uf+4": "hop",
+      "BT.3+4": "back",
+      "uf+3,4": "double",
+    },
+    followUp: {
+      "1+2": ["punch", "CH conversion"],
+      "df+3": ["knee", "CH conversion"],
+      "BT.1+2": ["bt", "CH conversion"],
+      "df+1,4,1": ["string", "CH conversion"],
+      ws1: ["ws", "CH conversion"],
+      "d+1": ["elbow", "CH conversion"],
+      "b+3": ["boot", "In Heat"],
+      "3,3": ["pair", "In Heat"],
+      "db+3,4": ["trip", "CH conversion"],
+      "LIB.4,1": ["trap", "CH conversion"],
+    },
+    whiff: ["df+2", "f+1+2"],
+    source: "https://wavu.wiki/t/Azucena_punishers",
+    extra: [
+      [
+        "3,2",
+        "i14 · standing",
+        "Two mids. Use 3,3 to engage Heat on standing recovery.",
+      ],
+      ["ws2", "i15 · rising", "Full launch."],
+    ],
+  },
+};
+function added(id: Player): id is keyof typeof additions {
+  return Object.hasOwn(additions, id);
+}
 function answer(id: Player, m: Move): Window | null {
   // A blocked slide floats instead of giving a grounded launch.
   if (
-    (id === "law" || id === "shaheen" || id === "bob") &&
+    (added(id) || id === "law" || id === "shaheen" || id === "bob") &&
     /^FC[.]df,d,df[+]3$/i.test(m.command) &&
     /^-23a?$/.test(m.block)
   )
     return {
       frames: 23,
       crouch: true,
-      input: id === "shaheen" ? "ws1" : "ws4",
-      note: "Airborne recovery. Float immediately and use the blocked slide route. A normal launch punish can miss.",
+      input: id === "azucena" ? "ws4,1" : id === "shaheen" ? "ws1" : "ws4",
+      note:
+        id === "asuka"
+          ? "Float with the rising mid at close range and take the slide pickup."
+          : "Airborne recovery. Float immediately and use the blocked slide route. A normal launch punish can miss.",
+    };
+  if (added(id) && m.command === "AOP.3+4" && /^-33a?$/.test(m.block))
+    return {
+      frames: 33,
+      crouch: true,
+      input: id === "azucena" ? "ws4,1" : "ws4",
+      note: "Float the slide before she lands.",
     };
   if (id === "bob" && m.command === "AOP.3+4" && /^-33a?$/.test(m.block))
     return {
@@ -41,6 +197,48 @@ function answer(id: Player, m: Move): Window | null {
   if (!w) return null;
   const { frames: f, crouch } = w;
   const take = (input: string, note: string) => ({ ...w, input, note });
+  if (added(id)) {
+    const jab = {
+      anna: "d+1",
+      "armor-king": "FC.1",
+      asuka: "hFC.1",
+      azucena: "FC.d+1",
+    }[id];
+    if (crouch && f === 10)
+      return take(jab, "Stay crouched and check jab range.");
+    if (m.crouches && !crouch) {
+      if (f < 12 || (f === 12 && (id === "anna" || id === "azucena")))
+        return take(
+          id === "azucena" ? "db+1" : id === "asuka" ? "hFC.1" : "d+1",
+          "High starters miss. Use a low jab only at close range.",
+        );
+      if (id === "asuka" && f < 16)
+        return take(
+          "df+4",
+          "Take the mid. The uppercut cannot launch a crouching target.",
+        );
+      if (f === 12)
+        return take("df+4", "Use the fast mid against low recovery.");
+      if (f === 13)
+        return take("df+1", "Avoid a high follow-up against low recovery.");
+    }
+    if (m.crouches && crouch && id === "asuka" && f < 18)
+      return take(
+        "ws4",
+        "Use the single mid to avoid missing the high follow-up.",
+      );
+    const profile = CHARACTER_PROFILES[id];
+    const row = (crouch ? profile.crouchLadder : profile.ladder).findLast(
+      (x) => Number(x.frames.slice(1)) <= f,
+    );
+    return row
+      ? take(
+          row.move,
+          (m.pushback ? "Confirm range after pushback. " : "") +
+            (row.note ?? ""),
+        )
+      : null;
+  }
   if (id === "bob") {
     if (crouch && f === 10)
       return take("hFC.1", "Stay down and take the crouch jab if close.");
@@ -240,77 +438,107 @@ function readings(id: Player) {
     ling = id === "ling",
     victor = id === "victor",
     nina = id === "nina";
-  const quickRise = steve ? "WS.1" : "ws4";
+  const quickRise = id === "anna" ? "ws3" : steve ? "WS.1" : "ws4";
   const jab = punish(10),
     pair = punish(12),
     shoulder = punish(13),
     bolt = punish(14),
     launch = punish(15),
-    rise = punish(steve || ling ? 16 : 15, true),
+    rise = punish(
+      id === "anna" ? 16 : id === "asuka" ? 18 : steve || ling ? 16 : 15,
+      true,
+    ),
     low = punish(13, true);
   const kaz = id === "kazuya";
   const fahk = id === "fahkumram";
   // Xiaoyu's d+1 is Sunset Fan, so her quick duck under a high is d+2.
-  const crouchJab = ling
-    ? "d+2"
-    : victor
-    ? "db+2"
-    : bob || law || shaheen || fahk || steve || drag
+  const crouchJab =
+    id === "azucena"
       ? "db+1"
-      : "d+1";
+      : id === "asuka"
+        ? "hFC.1"
+        : ling
+          ? "d+2"
+          : victor
+            ? "db+2"
+            : bob || law || shaheen || fahk || steve || drag
+              ? "db+1"
+              : "d+1";
   const low14 = punish(14, true);
   const stagger = kaz ? "ws2" : rise;
-  const mid = ling ? "b+1" : bob ? "b+2" : kaz || drag ? "df+4" : fahk ? "3" : feng ? "b+4" : "df+1";
-  const fourteen = nina
-    ? "Take f+3+4,1 at −14. Both hits are mid. b+3+4,1+2 does more damage but starts high."
-    : victor
-    ? "Take f+4,1 at −14 for Heat. The second hit is high, so use uf+1,1 if they recover crouching."
-    : ling
-    ? "Take 3 at −14 for the launch. It is high, so use b+4,1 if they recover crouching."
+  const mid = ling
+    ? "b+1"
     : bob
-    ? "Against standing recovery use d+1+2,2,1 at −14 and −15. Catch low recovery with b+2,1."
-    : alisa
-    ? "Take f+1+2 at −14. It is a mid, so it still hits if they recover crouching."
-    : law
-    ? "Use 3+4,4 at close range. At the tip, check whether the first kick is too late."
-    : shaheen
-      ? "Take db+2,1 for Heat, or df+4,3 for the splat."
-      : steve
-        ? "Sonic Fang reaches at −14. Stay grounded and take the Heat entry."
-        : drag
-          ? "Use b+4,3 for Heat. At the wall f+4,3 gives the direct splat."
-          : kaz
-            ? "Time the electric manually from the first free frame. Use db+1,2 if unsure."
-            : fahk
-              ? "Elbow into the dash uppercut for Garuda, or take uf+3 to engage Heat."
-              : feng
-                ? "Take the shoulder at −14. Save the hopkick for −15."
-                : "Buffer forward and neutral, then back with 2. Finish Blue Bolt with 1. Use the shoulder if the launch timing is uncertain.";
-  const lowNote = nina
-    ? "Use ws4 at −11, ws1,1+2 at −13, FC.df+2 at −14, ws2 at −15 and ws3+4 at −18."
-    : victor
-    ? "Use ws4 at −11, uf+1,1 at −13, ws3,2 at −14 and ws1 at −15."
-    : ling
-    ? "Use ws1,4 at −12 and −13, ws1+2,1+2 at −14 and −15, and rise into uf+3 at −16. ub+3 does the most from −20."
-    : bob
-    ? "At −13 use ws1,2 for Heat. Launch grounded recovery at −14 with ws2,1."
-    : alisa
-    ? "Use ws1,2 at −13, rise into uf+4,4 at −15 and ws2 at −17."
-    : law
-    ? "Use ws1,2 at −13. Switch to ws2 at −15."
-    : shaheen
-      ? "Use ws3,3 at −13, hopkick at −15 and ws2 at −16."
-      : steve
-        ? "At −13, take the rising pair into Lion Heart. At −14 Sonic Fang reaches farther. Hold crouch for the launch at −16."
-        : drag
-          ? "Use the rising tackle for Heat or ws1,3 for a wall splat. Launch with ws2 at −15."
-          : kaz
-            ? "Launch with Twin Pistons. Dash in immediately because the flip is spent."
-            : fahk
-              ? "At −13 take the elbow string into Heat. At −14 take ws2,4 into the dash uppercut."
-              : feng
-                ? "Use ws1,3 for Heat. Choose ws1,2 if the high will miss."
-                : "Use the two rising mids. At −15 switch to ws1.";
+      ? "b+2"
+      : kaz || drag
+        ? "df+4"
+        : fahk
+          ? "3"
+          : feng
+            ? "b+4"
+            : "df+1";
+  const fourteen = added(id)
+    ? "At −14 use " +
+      bolt +
+      " on standing recovery. Check range before committing."
+    : nina
+      ? "Take f+3+4,1 at −14. Both hits are mid. b+3+4,1+2 does more damage but starts high."
+      : victor
+        ? "Take f+4,1 at −14 for Heat. The second hit is high, so use uf+1,1 if they recover crouching."
+        : ling
+          ? "Take 3 at −14 for the launch. It is high, so use b+4,1 if they recover crouching."
+          : bob
+            ? "Against standing recovery use d+1+2,2,1 at −14 and −15. Catch low recovery with b+2,1."
+            : alisa
+              ? "Take f+1+2 at −14. It is a mid, so it still hits if they recover crouching."
+              : law
+                ? "Use 3+4,4 at close range. At the tip, check whether the first kick is too late."
+                : shaheen
+                  ? "Take db+2,1 for Heat, or df+4,3 for the splat."
+                  : steve
+                    ? "Sonic Fang reaches at −14. Stay grounded and take the Heat entry."
+                    : drag
+                      ? "Use b+4,3 for Heat. At the wall f+4,3 gives the direct splat."
+                      : kaz
+                        ? "Time the electric manually from the first free frame. Use db+1,2 if unsure."
+                        : fahk
+                          ? "Elbow into the dash uppercut for Garuda, or take uf+3 to engage Heat."
+                          : feng
+                            ? "Take the shoulder at −14. Save the hopkick for −15."
+                            : "Buffer forward and neutral, then back with 2. Finish Blue Bolt with 1. Use the shoulder if the launch timing is uncertain.";
+  const lowNote = added(id)
+    ? "At −13 use " +
+      low +
+      " and at −14 use " +
+      low14 +
+      " against upright recovery. Save " +
+      rise +
+      " for a full stagger."
+    : nina
+      ? "Use ws4 at −11, ws1,1+2 at −13, FC.df+2 at −14, ws2 at −15 and ws3+4 at −18."
+      : victor
+        ? "Use ws4 at −11, uf+1,1 at −13, ws3,2 at −14 and ws1 at −15."
+        : ling
+          ? "Use ws1,4 at −12 and −13, ws1+2,1+2 at −14 and −15, and rise into uf+3 at −16. ub+3 does the most from −20."
+          : bob
+            ? "At −13 use ws1,2 for Heat. Launch grounded recovery at −14 with ws2,1."
+            : alisa
+              ? "Use ws1,2 at −13, rise into uf+4,4 at −15 and ws2 at −17."
+              : law
+                ? "Use ws1,2 at −13. Switch to ws2 at −15."
+                : shaheen
+                  ? "Use ws3,3 at −13, hopkick at −15 and ws2 at −16."
+                  : steve
+                    ? "At −13, take the rising pair into Lion Heart. At −14 Sonic Fang reaches farther. Hold crouch for the launch at −16."
+                    : drag
+                      ? "Use the rising tackle for Heat or ws1,3 for a wall splat. Launch with ws2 at −15."
+                      : kaz
+                        ? "Launch with Twin Pistons. Dash in immediately because the flip is spent."
+                        : fahk
+                          ? "At −13 take the elbow string into Heat. At −14 take ws2,4 into the dash uppercut."
+                          : feng
+                            ? "Use ws1,3 for Heat. Choose ws1,2 if the high will miss."
+                            : "Use the two rising mids. At −15 switch to ws1.";
   const bears: Record<string, Slot> = {
     "1,1,1": [
       launch,
@@ -913,6 +1141,30 @@ function readings(id: Player) {
   ) as DefenceKit["plans"];
 }
 export function defence(id: Player): DefenceKit {
+  if (added(id)) {
+    const plans = readings(id);
+    for (const opponent of ["Law", "Shaheen", "Lee", "Xiaoyu"] as const) {
+      const x = opponent === "Xiaoyu";
+      plans[opponent].unshift({
+        cue: x ? "Phoenix slide" : "Slide under guard",
+        move: x
+          ? "AOP.3+4"
+          : opponent === "Law"
+            ? "FC.df,d,df+3"
+            : "FC.df,d,DF+3",
+        action: "Block low",
+        reply: id === "azucena" ? "ws4,1" : "ws4",
+        timing:
+          opponent === "Lee"
+            ? "Float only on a deep block. At the tip Lee can recover at −9."
+            : "Catch airborne recovery immediately with the rising kick. Check the height before extending.",
+        other: x ? "AOP.2" : opponent === "Lee" ? "df+4,4" : "ws2",
+        change:
+          "Stand guard on the mid branch. Do not commit to the rising pickup until you see the low block.",
+      });
+    }
+    return { id, ...additions[id], plans, punish: (m) => answer(id, m) };
+  }
   if (id === "bob") {
     const plans = readings(id);
     for (const fighter of ["Law", "Shaheen", "Xiaoyu"] as const) {
