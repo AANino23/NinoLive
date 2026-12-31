@@ -69,6 +69,7 @@ export const GUIDE_OKIZEME_SLUGS: Record<GuideCharacterId, string> = {
   asuka: "asuka",
   azucena: "azucena",
   nina: "nina",
+  claudio: "claudio",
 };
 
 /** Matchup lists label the player's own character "X (mirror)". */

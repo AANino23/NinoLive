@@ -20,14 +20,40 @@ type Player =
   | "anna"
   | "armor-king"
   | "asuka"
-  | "azucena";
+  | "azucena"
+  | "claudio";
 const additions: Record<
-  "anna" | "armor-king" | "asuka" | "azucena",
+  "anna" | "armor-king" | "asuka" | "azucena" | "claudio",
   Pick<
     DefenceKit,
     "player" | "slug" | "launch" | "followUp" | "whiff" | "source" | "extra"
   >
 > = {
+  claudio: {
+    player: "Claudio",
+    slug: "claudio",
+    launch: {
+      parry: "parry",
+      "uf+4": "hop",
+      "df+1,2": "double",
+      "STB.f+1+2,1+2": "star",
+      ws2: "rising",
+      "df+2": "counter",
+      "STB.db+1+2": "starCrush",
+    },
+    followUp: {
+      "3,2": ["heatDash", "In Heat"],
+      "f,F+4": ["mini", "CH conversion"],
+    },
+    whiff: ["uf+4", "b+4,2"],
+    source: "https://wavu.wiki/t/Claudio_punishers",
+    extra: [
+      ["f+2,2", "i12 · standing", "Long punish grants Starburst, but the high opener needs an upright target and the string is −26 on block."],
+      ["d+1+2", "i13 · low recovery", "Mid option when the high starter would miss. It is −18 if guarded."],
+      ["3,2", "i14 · standing", "Heat Engager. The high second hit is duckable if the first is blocked."],
+      ["ws4", "Airborne slide", "Float the blocked slide immediately. Grounded −15 lows instead give ws2."],
+    ],
+  },
   anna: {
     player: "Anna",
     slug: "anna",
@@ -203,10 +229,15 @@ function answer(id: Player, m: Move): Window | null {
       "armor-king": "FC.1",
       asuka: "hFC.1",
       azucena: "FC.d+1",
+      claudio: "db+1",
     }[id];
     if (crouch && f === 10)
       return take(jab, "Stay crouched and check jab range.");
     if (m.crouches && !crouch) {
+      if (id === "claudio" && f < 13)
+        return take("db+2", "Special low catches crouching recovery at close range. The f+2 high will miss.");
+      if (id === "claudio" && f < 15)
+        return take("d+1+2", "Mid catches a crouching recovery; f+2,2 and 3,2 end high.");
       if (f < 12 || (f === 12 && (id === "anna" || id === "azucena")))
         return take(
           id === "azucena" ? "db+1" : id === "asuka" ? "hFC.1" : "d+1",
@@ -227,6 +258,8 @@ function answer(id: Player, m: Move): Window | null {
         "ws4",
         "Use the single mid to avoid missing the high follow-up.",
       );
+    if (m.crouches && crouch && id === "claudio" && f < 14)
+      return take("ws4", "Single mid avoids a high whiff against low recovery.");
     const profile = CHARACTER_PROFILES[id];
     const row = (crouch ? profile.crouchLadder : profile.ladder).findLast(
       (x) => Number(x.frames.slice(1)) <= f,
@@ -453,7 +486,9 @@ function readings(id: Player) {
   const fahk = id === "fahkumram";
   // Xiaoyu's d+1 is Sunset Fan, so her quick duck under a high is d+2.
   const crouchJab =
-    id === "azucena"
+    id === "claudio"
+      ? "db+1"
+      : id === "azucena"
       ? "db+1"
       : id === "asuka"
         ? "hFC.1"
@@ -466,7 +501,9 @@ function readings(id: Player) {
               : "d+1";
   const low14 = punish(14, true);
   const stagger = kaz ? "ws2" : rise;
-  const mid = ling
+  const mid = id === "claudio"
+    ? "b+3"
+    : ling
     ? "b+1"
     : bob
       ? "b+2"
@@ -477,7 +514,9 @@ function readings(id: Player) {
           : feng
             ? "b+4"
             : "df+1";
-  const fourteen = added(id)
+  const fourteen = id === "claudio"
+    ? "At −14 use 3,2 for Heat on upright recovery. If they remain crouched, use d+1+2 instead; the second hit of 3,2 is high."
+    : added(id)
     ? "At −14 use " +
       bolt +
       " on standing recovery. Check range before committing."
@@ -506,7 +545,9 @@ function readings(id: Player) {
                           : feng
                             ? "Take the shoulder at −14. Save the hopkick for −15."
                             : "Buffer forward and neutral, then back with 2. Finish Blue Bolt with 1. Use the shoulder if the launch timing is uncertain.";
-  const lowNote = added(id)
+  const lowNote = id === "claudio"
+    ? "Use ws4 at −11, ws1,1 at −12, FC.df+2,1+2 at −14 and ws2 at −15. Float airborne slides with ws4."
+    : added(id)
     ? "At −13 use " +
       low +
       " and at −14 use " +
@@ -1096,6 +1137,30 @@ function readings(id: Player) {
       "His other punch is a mid at −13. Take your own b+2,1 into Spinner Ball when he chooses it.";
     bears["1,1,1"][0] = "f,n,d,df+1";
   }
+  if (id === "claudio") {
+    slots.Claudio["f,f,F+2"] = [
+      "ws2",
+      "b+1",
+      "Duck the running high only on a committed approach read. Rise with 2 once it passes; after a shorter dash, guard the mid ff+4 instead.",
+      "Against the mid approach stay standing, then re-space around its roughly neutral block recovery.",
+    ];
+    slots.Claudio["ws1,1"] = [
+      "ws2",
+      "ws4",
+      "Block the first rising mid and duck the high second hit. Launch after it whiffs; with Starburst, ws1,2 ends mid, so guard it.",
+      "The mid finish can be stepped left between hits. Re-guard if Claudio delays the second hit.",
+    ];
+    slots.Claudio["uf+4"] = [
+      "whiff",
+      "d+1+2",
+      "Step left before the hopkick lifts. Confirm the miss; if your back touches the wall, block and take the i13 mid at −13.",
+      "Do not sidestep late into its active frames or mistake the running high for the hopkick.",
+    ];
+    slots.Shaheen["d+3"][2] =
+      "Guard the low first. A Stealth Step transition changes the window; ws4 is for the plain blocked low, not an automatic answer to his stance mid.";
+    slots.Paul["qcf+2"][2] =
+      "At a close blocked Deathfist, uf+4 launches. If pushback separates you, check b+4,2 reach before committing; otherwise dash guard.";
+  }
   const adapt = (text: string) => {
     if (!steve && !drag && !law && !shaheen && !alisa && !bob && !ling && !victor)
       return text;
@@ -1143,7 +1208,44 @@ function readings(id: Player) {
 export function defence(id: Player): DefenceKit {
   if (added(id)) {
     const plans = readings(id);
+    if (id === "claudio") {
+      for (const opponent of ["Law", "Shaheen", "Lee", "Xiaoyu"] as const) {
+        const phoenix = opponent === "Xiaoyu";
+        plans[opponent].unshift({
+          cue: phoenix ? "Phoenix slide" : "Slide at the feet",
+          move: phoenix ? "AOP.3+4" : opponent === "Law" ? "FC.df,d,df+3" : "FC.df,d,DF+3",
+          action: "Block low",
+          reply: "ws4",
+          timing: opponent === "Lee"
+            ? "Float immediately only on a deep block. Lee can recover at the tip; hold guard when the rising kick cannot reach."
+            : "Float airborne recovery with the single rising kick. Do not wait for the slower ws2 launcher.",
+          other: phoenix ? "AOP.2" : opponent === "Lee" ? "df+4,4" : "ws2",
+          change: "The mid branch beats a pre-committed crouch. Stand guard until you see the low actually blocked.",
+        });
+      }
+      plans.Claudio.unshift(
+        {
+          cue: "Mid into duckable high",
+          move: "3,2",
+          action: "Duck",
+          reply: "ws2",
+          timing: "Block the 3 mid, duck the 2 high, then rise with 2 as the hand clears. Do not duck the df+3,1 mid branch.",
+          other: "df+3,1",
+          change: "The alternate follow-up is mid and −14 on block. Stand through it and take your i14 3,2 only if Claudio is upright.",
+        },
+        {
+          cue: "Starburst mid pair",
+          move: "STB.d+1,2",
+          action: "SSL",
+          reply: "whiff",
+          timing: "Block the first mid, step left before the second at its interrupt gap, then guard. Punish only when the second swing actually misses.",
+          other: "d+1,2",
+          change: "The unpowered pair is −9; a blocked full string is safe. Do not press a canned punish into either version.",
+        },
+      );
+    }
     for (const opponent of ["Law", "Shaheen", "Lee", "Xiaoyu"] as const) {
+      if (id === "claudio") break;
       const x = opponent === "Xiaoyu";
       plans[opponent].unshift({
         cue: x ? "Phoenix slide" : "Slide under guard",

@@ -92,6 +92,7 @@ const stanceLabels = new Set([
   "EX",
   "EXD",
   "FC",
+  "STB",
   "FLK",
   "GAR",
   "GF",

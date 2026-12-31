@@ -109,6 +109,7 @@ function Clip({ input, watch }: { input: string; watch: Watch }) {
   const entry = filmedEntries[kit.id]?.includes(search);
   const strike =
     !(kit.id === "shaheen" && search === "db+1") &&
+    !(kit.id === "claudio" && search === "ub+2") &&
     row?.hitLevel &&
     row.hitLevel !== "sp" &&
     /[1-4]/.test(search) &&

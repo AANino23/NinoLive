@@ -16,7 +16,7 @@ export type GuideCharacterId =
   | "lars"
   | "bryan"
   | "roger"
-  | "nina" | "anna" | "armor-king" | "asuka" | "azucena";
+  | "nina" | "anna" | "armor-king" | "asuka" | "azucena" | "claudio";
 
 export type PunishTier = {
   frames: string;
@@ -49,6 +49,25 @@ export type CharacterPunishProfile = {
 };
 
 export const CHARACTER_PROFILES: Record<GuideCharacterId, CharacterPunishProfile> = {
+  // Wavu punishers, Tetsu's Season 3 guide and Okizeme move feed; 31 Dec 2026.
+  claudio: {
+    displayName: "Claudio",
+    whiffPunish: "uf+4 / b+4,2",
+    ladder: [
+      { frames: "i10", move: "1,2", note: "Fast two-high punish. Confirm upright recovery." },
+      { frames: "i12", move: "f+2,2", note: "Long high into mid; gains Starburst on hit. −26 if blocked, so never throw it out as a poke." },
+      { frames: "i13", move: "d+1+2", note: "Mid for a crouching recovery or close pushback. −18 on block." },
+      { frames: "i14", move: "3,2", note: "Mid-high Heat Engager. The second hit can be ducked if the first is guarded." },
+      { frames: "i15", move: "uf+4", launch: true, note: "Mid launch including crouching recovery. Check reach before a tip punish." },
+      { frames: "i17", move: "b+4,2", note: "Longer pair after pushback; it starts too late for a true −15 punish." },
+    ],
+    crouchLadder: [
+      { frames: "i11", move: "ws4", note: "Single rising mid. Float an airborne slide instead of attempting ws2." },
+      { frames: "i12", move: "ws1,1", note: "Mid-high. STB.ws1,2 is the mid wall option when Starburst is lit." },
+      { frames: "i14", move: "FC.df+2,1+2", note: "Full-crouch mid pair grants Starburst. Check that both hits connect." },
+      { frames: "i15", move: "ws2", launch: true, note: "Full launch from a grounded low stagger. Do not use for an airborne slide float." },
+    ],
+  },
   anna: {
     displayName: "Anna",
     ladder: [
@@ -821,7 +840,7 @@ const OPPONENT_MOVES: Record<string, OpponentPunishableMove[]> = {
     { move: "MNT.4,3 (Neti)", minus: 30, note: "Mantis mid ender. Block both hits, then launch." },
     { move: "d+3+4", minus: 37, crouching: true, note: "Harpoon Sweep. Block low and launch from crouch." },
     { move: "b+4,4", minus: 37, note: "Long-range kick pair. Wait for the second kick, then dash in and launch." },
-    { move: "DBT.f+2,2", minus: 33, note: "Boot low into mid. Block the low, stand for the mid, then launch." },
+    { move: "f+2,3,4", minus: 18, note: "Mid-high-mid string. Duck the second hit on recognition, or block the last mid and launch at −18." },
   ],
 };
 

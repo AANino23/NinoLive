@@ -911,6 +911,68 @@ assert.deepEqual(clipStorageKeys("bryan", "d,db,b+3"), ["d,db,b+3", "qcb+3"]);
 
 assert.deepEqual(clipStorageKeys("dragunov", "PGR.2"), ["PGR.2", "3+4,2"]);
 
+// Claudio's launch families, Starburst state and opponent decisions are not
+// interchangeable with the older generic guide data.
+{
+  const id = "claudio" as const;
+  const { starters, walls, carry, sources } = await import("../app/claudio/routes.ts");
+  const { positions, wake, throws, drills, focus } = await import("../app/claudio/pressure.ts");
+  const moves: Guide["moves"] = (await import("../app/claudio/moves.json", { with: { type: "json" } })).default;
+  const commands = new Set(moves.map((m) => m.command));
+  const kit = defence(id);
+  const byId = new Map(starters.map((s) => [s.id, s]));
+  assert.equal(byId.size, starters.length);
+  assert(starters.length >= 10 && walls.length >= 5 && carry.length >= 4);
+  for (const group of groups) assert(starters.some((s) => s.group === group));
+  for (const starter of starters) {
+    if (starter.opener.input !== "df") assert(commands.has(clipCommand(starter.opener.input)), starter.id + " opener missing from Claudio feed");
+    for (const route of starter.routes) {
+      assert(route.steps.length && (typeof route.ref === "number" || route.ref in sources), starter.id + "/" + route.label + " lacks route evidence");
+      for (const step of route.steps) assert(commands.has(clipCommand(step.input)), starter.id + ": " + step.input + " missing from move feed");
+    }
+  }
+  for (const route of walls) for (const step of route.steps)
+    assert(commands.has(clipCommand(step.input)), "Claudio wall: " + step.input);
+  const burstRoute = byId.get("double")!.routes.find((r) => r.label === "Burst → Dash")!;
+  const burstAt = burstRoute.steps.findIndex((s) => s.event === "Heat Burst");
+  assert.equal(burstRoute.steps[burstAt - 1].input, "1", "Burst after the contacting dash jab");
+  assert.equal(burstRoute.steps[burstAt + 1].input, "b+4,2~F", "hold forward on the engager's second mid");
+  assert.equal(burstRoute.steps[burstAt + 1].event, "Heat Dash");
+  assert.equal(burstRoute.ref, 2157);
+  assert(!byId.get("hop")!.routes.some((r) => r.label === "Burst → Dash"), "only the sourced df+1,2 starter claims the extended route");
+  assert.deepEqual(byId.get("rising")!.routes[0].steps.map((s) => s.input), ["b+3", "b+3", "b+3", "uf+3+4", "db+1+2", "f,f,F+2"], "current ws2 route keeps its dash-knee pickup");
+  assert.equal(byId.get("rising")!.routes[0].ref, "current");
+  assert.deepEqual(byId.get("hop")!.routes.map((r) => r.steps.map((s) => s.input)), byId.get("counter")!.routes.map((r) => r.steps.map((s) => s.input)), "equal launch routes group with CH df+2");
+  assert(byId.get("star")!.opener.input.startsWith("STB."));
+  assert(byId.get("heatDash")!.opener.event === "Heat Dash");
+  assert(byId.get("heatLow")!.opener.input === "H.2+3");
+  assert(byId.get("starCrush")!.opener.event === "T!", "CH Starburst crush has spent Tornado");
+  assert.equal(kit.punish(examples[3])?.input, "d+1+2");
+  assert.equal(kit.punish(examples[4])?.input, "3,2");
+  assert.equal(kit.punish(examples[5])?.input, "uf+4");
+  assert.equal(kit.punish(examples[10])?.input, "ws2");
+  assert.equal(kit.punish({ ...examples[4], crouches: true })?.input, "d+1+2", "i14 high ender misses crouching recovery");
+  assert.equal(kit.punish({ ...examples[8], crouches: true })?.input, "ws4", "rising high ender misses crouching recovery");
+  assert.equal(kit.punish({ ...examples[11], command: "FC.df,d,DF+3", block: "-23a" })?.input, "ws4", "slide needs a float");
+  assert.equal(kit.plans.Claudio.find((p) => p.move === "3,2")?.action, "Duck");
+  assert.equal(kit.plans.Claudio.find((p) => p.move === "STB.d+1,2")?.action, "SSL");
+  for (const opponent of TEKKEN_ROSTER) {
+    assert(kit.plans[opponent].length >= 2, "Claudio missing " + opponent);
+    assert(focus[getMatchupDataName(opponent)], "Claudio focus missing " + opponent);
+    for (const plan of kit.plans[opponent])
+      for (const reply of [plan.reply, plan.alternative])
+        if (reply && !["whiff", "guard", "parry"].includes(reply))
+          assert(commands.has(clipCommand(reply)), `Claudio vs ${opponent}: ${reply} is not in his move feed`);
+  }
+  assert.equal(kit.plans.Law[0].reply, "ws4");
+  assert.equal(kit.plans.Xiaoyu[0].reply, "ws4");
+  assert.equal(throws.find((t) => t.move === "uf+1+2")?.break, "1+2");
+  assert(positions.some((p) => p.name === "Starburst decision"));
+  assert(wake.Wall.length >= 3 && drills.length >= 8);
+  for (const distance of carry) assert(walls[distance.wall]);
+  console.log(id, starters.length, "starts", starters.flatMap((s) => s.routes).length, "routes", walls.length, "walls", moves.length, "moves", Object.values(kit.plans).flat().length, "defence situations");
+}
+
 for (const [id, standing, rising, burst] of [
   ["anna", "df+2", "ws2", "HAM.3~B"],
   ["armor-king", "uf+4", "ws1", "f+1+2~F"],

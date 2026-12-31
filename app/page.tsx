@@ -33,6 +33,12 @@ const sections = [
       "Loop back turn into Libertador, time a pre-Tornado Burst and shorten your ender after seven hits.",
   },
   {
+    title: "Claudio",
+    href: "/claudio",
+    description:
+      "Choose the Starburst route, time Burst after the dash jab and shorten Claudio’s wall finish as the splat falls.",
+  },
+  {
     title: "Nina",
     href: "/nina",
     description:
