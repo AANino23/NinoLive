@@ -215,3 +215,33 @@ console.log(
   Object.values(rogerKit.plans).flat().length,
   "matchup situations.",
 );
+
+const { techniques } = await import("../app/roger/pro-tech.ts");
+const { clipCommand } = await import("../app/tekken/advanced-data.ts");
+// Wavu lists the Rocket shortcuts on the corresponding standing move.
+const rocketShortcuts: Record<string, string> = {
+  "ROC.1+3": "f+1+4",
+  "H.ROC.2,1,2": "H.f+2,1,2",
+};
+assert.equal(new Set(techniques.map((t) => t.id)).size, techniques.length);
+for (const tech of techniques) {
+  assert.match(tech.id, /^[a-z0-9-]+$/);
+  assert.ok(tech.drill && tech.sources.length);
+  assert.ok(tech.options.length >= 2);
+  assert.equal(new Set(tech.options.map((o) => o.when)).size, tech.options.length);
+  for (const option of tech.options) {
+    assert.ok(option.steps.length && option.play && option.risk);
+    if (option.route) assert.ok(routeIds.has(option.route), option.route);
+    for (const { input, cue } of option.steps) {
+      assert.ok(cue);
+      const row = rogerMove(rocketShortcuts[input] ?? clipCommand(input));
+      if (input.endsWith("~B")) assert.match(row.notes ?? "", /with B/);
+    }
+  }
+}
+assert.equal(rogerMove("b+1+2").counter, "+14c");
+assert.equal(rogerMove("uf+2").block, "+5");
+assert.equal(rogerMove("ROC.3").hit, "+6");
+assert.equal(rogerMove("ws3,3*").block, "+7c");
+assert.equal(rogerMove("f+2+3").block, "-3");
+console.log("Roger pro tech verified", techniques.length, "topics,", techniques.flatMap(t => t.options).length, "situations.");

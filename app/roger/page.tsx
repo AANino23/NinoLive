@@ -5,9 +5,9 @@ import ui from "../bryan/bryan.module.css";
 import styles from "./roger.module.css";
 
 export const metadata: Metadata = {
-  title: "Roger Jr. combos, stance pressure & punishment | NinoLive",
+  title: "Roger Jr. combos, pro tech & punishment | NinoLive",
   description:
-    "Choose a Roger Jr. launcher, counter hit or Heat entry in Tekken 8. See the inputs, wall carry, wake-up reads, stance options and matchup defence.",
+    "Choose a Roger Jr. launcher, counter hit or Heat entry in Tekken 8. Explore throw swaps, trade confirms, stance timing, wall carry and matchup defence.",
 };
 export default function RogerPage() {
   return (

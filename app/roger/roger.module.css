@@ -215,7 +215,7 @@
     background: var(--ink);
     border-color: var(--ink);
   }
-  .roger .nav button:last-child {
+  .roger .nav button:last-child:nth-child(7) {
     grid-column: span 2;
   }
   .roger .answer {

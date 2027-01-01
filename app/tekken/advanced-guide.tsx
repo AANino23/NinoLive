@@ -1,5 +1,5 @@
 "use client";
-import { useState, createContext, useContext } from "react";
+import { useEffect, useState, createContext, useContext, type ComponentType } from "react";
 import {
   GuideClipSection,
   type GuideActiveClip,
@@ -33,6 +33,7 @@ const tabs = [
   "Combos",
   "Wall & oki",
   "Pressure",
+  "Pro tech",
   "Punishment",
   "Matchups",
   "Moves",
@@ -107,7 +108,11 @@ function Clip({ input, watch }: { input: string; watch: Watch }) {
   const search = clipCommand(input);
   const row = moves.find((m) => m.command === search);
   const entry = filmedEntries[kit.id]?.includes(search);
+  // The uncharged kick and uncancelled spins have different outcomes.
+  // Only the base moves have footage, so show the variants as inputs.
+  const inputOnly = kit.id === "roger" && (input === "ws3,3*" || input.endsWith("~B"));
   const strike =
+    !inputOnly &&
     !(kit.id === "shaheen" && search === "db+1") &&
     !(kit.id === "claudio" && search === "ub+2") &&
     row?.hitLevel &&
@@ -152,7 +157,7 @@ function contacts(step: Step) {
     step.count ?? step.input.split(",").filter((x) => /[1-4]/.test(x)).length
   );
 }
-function Trail({
+export function Trail({
   steps,
   numbered = false,
   watch,
@@ -1018,14 +1023,23 @@ function Practice({ watch }: { watch: Watch }) {
     </div>
   );
 }
-export function AdvancedGuide({ guide }: { guide: Guide }) {
+export type ProTechProps = {
+  choose: Choose;
+  watch: Watch;
+  topic: string;
+  select: (id: string) => void;
+  clear: () => void;
+};
+type GuideExtras = { proTech?: ComponentType<ProTechProps> };
+
+export function AdvancedGuide({ guide, proTech }: { guide: Guide } & GuideExtras) {
   return (
     <GuideContext.Provider value={guide}>
-      <GuideBody />
+      <GuideBody proTech={proTech} />
     </GuideContext.Provider>
   );
 }
-function GuideBody() {
+function GuideBody({ proTech: ProTech }: GuideExtras) {
   const {
     starters,
     kit,
@@ -1046,7 +1060,29 @@ function GuideBody() {
   );
   const [clip, setClip] = useState<GuideActiveClip | null>(null);
   const [practised, setPractised] = useState(false);
+  const [topic, setTopic] = useState("");
+  useEffect(() => {
+    if (!ProTech) return;
+    function syncTopic() {
+      const match = window.location.hash.match(/^#pro-tech(?:\/([a-z0-9-]+))?$/);
+      if (match) {
+        setClip(null);
+        setTopic(match[1] ?? "");
+        setTab("Pro tech");
+      } else {
+        setTab((current) => current === "Pro tech" ? "Combos" : current);
+      }
+    }
+    syncTopic();
+    window.addEventListener("hashchange", syncTopic);
+    return () => window.removeEventListener("hashchange", syncTopic);
+  }, [ProTech]);
   const clear = () => setClip(null);
+  function selectTopic(id: string) {
+    clear();
+    setTopic(id);
+    window.history.replaceState(null, "", id ? "#pro-tech/" + id : "#pro-tech");
+  }
   const play = (
     clipKey: string,
     move: { label: string; search: string },
@@ -1059,6 +1095,10 @@ function GuideBody() {
     play(kit.id + "-" + input, { label: input, search: input });
   function navigate(next: Tab) {
     clear();
+    if (next === "Pro tech") selectTopic(topic);
+    else if (tab === "Pro tech") {
+      window.history.replaceState(null, "", window.location.pathname + window.location.search);
+    }
     setTab(next);
     if (next === "Practice") setPractised(true);
     const nav = document.getElementById(kit.id + "-tabs");
@@ -1090,7 +1130,7 @@ function GuideBody() {
         className={ui.nav + " " + css.nav}
         aria-label={kit.player + " guide"}
       >
-        {tabs.map((t) => (
+        {tabs.filter((t) => t !== "Pro tech" || ProTech).map((t) => (
           <button key={t} onClick={() => navigate(t)} aria-pressed={tab === t}>
             {t}
           </button>
@@ -1120,6 +1160,9 @@ function GuideBody() {
           <Wall start={finish} choose={choose} watch={watch} />
         )}
         {tab === "Pressure" && <Pressure watch={watch} choose={choose} />}
+        {tab === "Pro tech" && ProTech && (
+          <ProTech choose={choose} watch={watch} topic={topic} select={selectTopic} clear={clear} />
+        )}
         {tab === "Moves" && <MoveList watch={watch} choose={choose} />}
         {tab === "Punishment" && (
           <section className={ui.panel}>

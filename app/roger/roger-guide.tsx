@@ -2,6 +2,7 @@
 import { getMatchupNames } from "../tekken/matchup-roster";
 import { AdvancedGuide } from "../tekken/advanced-guide";
 import type { Guide } from "../tekken/advanced-data";
+import { RogerProTech } from "./roger-pro-tech";
 import { rogerKit } from "./defence";
 import { positions, wake } from "./pressure";
 import { sources, walls, carry, starters } from "./routes";
@@ -66,5 +67,5 @@ const guide: Guide = {
   ],
 };
 export function RogerGuide() {
-  return <AdvancedGuide guide={guide} />;
+  return <AdvancedGuide guide={guide} proTech={RogerProTech} />;
 }
