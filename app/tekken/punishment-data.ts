@@ -16,7 +16,7 @@ export type GuideCharacterId =
   | "lars"
   | "bryan"
   | "roger"
-  | "nina" | "anna" | "armor-king" | "asuka" | "azucena" | "claudio";
+  | "nina" | "anna" | "armor-king" | "asuka" | "azucena" | "claudio" | "clive";
 
 export type PunishTier = {
   frames: string;
@@ -49,6 +49,24 @@ export type CharacterPunishProfile = {
 };
 
 export const CHARACTER_PROFILES: Record<GuideCharacterId, CharacterPunishProfile> = {
+  // Wavu punishers and TekkenDocs Season 3 guide, checked 1 Jan 2027.
+  clive: {
+    displayName: "Clive",
+    whiffPunish: "df+2 / f+1+2",
+    ladder: [
+      { frames: "i10", move: "1,2", note: "High then mid; the quick punish builds Zantetsuken." },
+      { frames: "i12", move: "2,1", note: "Two highs; wall splat on upright recovery." },
+      { frames: "i13", move: "1+2", note: "Safe mid Heat Engager. Use when the high pair will miss." },
+      { frames: "i14", move: "df+1,2,1", note: "Wall splat, but the middle hit is high; do not use on crouching recovery." },
+      { frames: "i15", move: "df+2", launch: true, note: "Standing sword launch at close to mid range." },
+      { frames: "i16", move: "f+1+2", note: "Long Heat Engager for pushback; confirm range before choosing it." },
+    ],
+    crouchLadder: [
+      { frames: "i11", move: "ws4", note: "Single rising mid; float an airborne slide immediately." },
+      { frames: "i13", move: "ws1,2", note: "Double mid wall splat and Zantetsuken gain." },
+      { frames: "i15", move: "ws2", launch: true, note: "Grounded stagger launch, not the airborne slide answer." },
+    ],
+  },
   // Wavu punishers, Tetsu's Season 3 guide and Okizeme move feed; 31 Dec 2026.
   claudio: {
     displayName: "Claudio",

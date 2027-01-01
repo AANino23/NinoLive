@@ -973,6 +973,63 @@ assert.deepEqual(clipStorageKeys("dragunov", "PGR.2"), ["PGR.2", "3+4,2"]);
   console.log(id, starters.length, "starts", starters.flatMap((s) => s.routes).length, "routes", walls.length, "walls", moves.length, "moves", Object.values(kit.plans).flat().length, "defence situations");
 }
 
+// Clive's Phoenix Shift paths, pre-Tornado Burst and standing/crouching
+// punishment must stay distinct from the Claudio guide and generic plans.
+{
+  const id = "clive" as const;
+  const { starters, walls, carry, sources } = await import("../app/clive/routes.ts");
+  const { positions, wake, throws, drills, focus } = await import("../app/clive/pressure.ts");
+  const moves: Guide["moves"] = (await import("../app/clive/moves.json", { with: { type: "json" } })).default;
+  const commands = new Set(moves.map((m) => m.command));
+  const kit = defence(id);
+  const byId = new Map(starters.map((s) => [s.id, s]));
+  assert.equal(byId.size, starters.length);
+  assert(starters.length >= 9 && walls.length >= 5 && carry.length === 4);
+  for (const group of groups) assert(starters.some((s) => s.group === group));
+  for (const start of starters) {
+    assert(commands.has(clipCommand(start.opener.input)), start.id + " opener missing from Clive feed");
+    for (const route of start.routes) {
+      assert(route.steps.length && route.ref in sources, start.id + "/" + route.label + " lacks a source");
+      for (const step of route.steps) assert(commands.has(clipCommand(step.input)), start.id + ": " + step.input + " missing from feed");
+    }
+  }
+  for (const route of walls) for (const step of route.steps)
+    assert(commands.has(clipCommand(step.input)), "Clive wall: " + step.input);
+  assert.deepEqual(byId.get("upper")!.routes[0].steps.map((s) => s.input), ["db+1+2,1", "GAR.2,2", "b+2", "PHX.2,2"]);
+  assert.deepEqual(byId.get("upper")!.routes.map((r) => r.steps.map((s) => s.input)), byId.get("step")!.routes.map((r) => r.steps.map((s) => s.input)), "regular and sidestep launches share routes");
+  const burst = byId.get("burst")!.routes[0].steps;
+  const burstAt = burst.findIndex((s) => s.event === "Heat Burst");
+  assert.equal(burst[burstAt - 1].input, "GAR.3", "Burst only after the Updraft strike connects");
+  assert.equal(burst[burstAt + 1].input, "b+2", "pick up the Burst float before Heat rekka");
+  assert(burst.findIndex((s) => s.event === "T!") > burstAt, "the Burst must precede Tornado");
+  assert(burst.some((s) => s.event === "Heat only" && s.input === "H.u+1+2,2"));
+  assert.equal(byId.get("heatDash")!.opener.event, "Heat Dash");
+  assert.equal(byId.get("counterLow")!.routes[0].reset, "Wall");
+  assert.equal(kit.punish(examples[3])?.input, "1+2");
+  assert.equal(kit.punish(examples[4])?.input, "df+1,2,1");
+  assert.equal(kit.punish(examples[5])?.input, "df+2");
+  assert.equal(kit.punish(examples[8])?.input, "ws1,2");
+  assert.equal(kit.punish(examples[10])?.input, "ws2");
+  assert.equal(kit.punish({ ...examples[4], crouches: true })?.input, "1+2", "high middle hit misses crouching recovery");
+  assert.equal(kit.punish({ ...examples[11], command: "FC.df,d,DF+3", block: "-23a" })?.input, "ws4", "slide needs an airborne float");
+  assert.equal(kit.plans.Clive.find((p) => p.move === "b+2")?.action, "Duck");
+  assert.equal(kit.plans.Clive.find((p) => p.move === "H.f+2,2,1*")?.action, "Interrupt");
+  for (const opponent of TEKKEN_ROSTER) {
+    assert(kit.plans[opponent].length >= 2, "Clive missing " + opponent);
+    assert(focus[getMatchupDataName(opponent)], "Clive focus missing " + opponent);
+    for (const plan of kit.plans[opponent])
+      for (const reply of [plan.reply, plan.alternative])
+        if (reply && !["whiff", "guard", "parry"].includes(reply))
+          assert(commands.has(clipCommand(reply)), `Clive vs ${opponent}: ${reply} is not in his move feed`);
+  }
+  assert.equal(kit.plans.Law[0].reply, "ws4");
+  assert.equal(throws.find((t) => t.move === "uf+1+2")?.break, "1+2");
+  assert(positions.some((p) => p.name === "Phoenix Shift fork"));
+  assert(wake.Wall.length >= 3 && drills.length >= 8);
+  for (const distance of carry) assert(walls[distance.wall]);
+  console.log(id, starters.length, "starts", starters.flatMap((s) => s.routes).length, "routes", walls.length, "walls", moves.length, "moves", Object.values(kit.plans).flat().length, "defence situations");
+}
+
 for (const [id, standing, rising, burst] of [
   ["anna", "df+2", "ws2", "HAM.3~B"],
   ["armor-king", "uf+4", "ws1", "f+1+2~F"],

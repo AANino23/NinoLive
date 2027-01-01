@@ -34,6 +34,7 @@ export const GUIDE_FIGHTERS: Record<GuideCharacterId, string> = {
   azucena: "Azucena",
   nina: "Nina",
   claudio: "Claudio",
+  clive: "Clive",
 };
 
 export function getMatchupNames(guide: GuideCharacterId): string[] {

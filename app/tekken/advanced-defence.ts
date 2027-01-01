@@ -21,14 +21,43 @@ type Player =
   | "armor-king"
   | "asuka"
   | "azucena"
-  | "claudio";
+  | "claudio"
+  | "clive";
 const additions: Record<
-  "anna" | "armor-king" | "asuka" | "azucena" | "claudio",
+  "anna" | "armor-king" | "asuka" | "azucena" | "claudio" | "clive",
   Pick<
     DefenceKit,
     "player" | "slug" | "launch" | "followUp" | "whiff" | "source" | "extra"
   >
 > = {
+  clive: {
+    player: "Clive",
+    slug: "clive",
+    launch: {
+      "df+2": "upper",
+      "SS.1+2": "step",
+      "f+3": "orbital",
+      ws2: "rising",
+      "b+4": "counter",
+      "b+1": "counterMid",
+      "f,F+2": "counterRush",
+      "db+4": "counterLow",
+      "d+1+2": "counterSpace",
+      "SS.2,1": "heatDash",
+    },
+    followUp: {
+      "b+2": ["phoenix", "On hit"],
+      "H.u+1+2,2": ["burst", "In Heat"],
+    },
+    whiff: ["df+2", "f+1+2"],
+    source: "https://wavu.wiki/t/Clive_punishers",
+    extra: [
+      ["2,1", "i12 · standing", "Wall splat, but both hits are high; choose 1+2 if they recover crouching."],
+      ["df+1,2,1", "i14 · standing", "Wall splat with a duckable high in the middle; keep it to a confirmed punish."],
+      ["f+1+2", "i16 · long reach", "Heat Engager for pushback; −12 when guarded."],
+      ["ws4", "Airborne slide", "Float immediately. ws2 is for a grounded −15 stagger."],
+    ],
+  },
   claudio: {
     player: "Claudio",
     slug: "claudio",
@@ -230,10 +259,15 @@ function answer(id: Player, m: Move): Window | null {
       asuka: "hFC.1",
       azucena: "FC.d+1",
       claudio: "db+1",
+      clive: "d+1",
     }[id];
     if (crouch && f === 10)
       return take(jab, "Stay crouched and check jab range.");
     if (m.crouches && !crouch) {
+      if (id === "clive" && f < 13)
+        return take("df+1", "Mid check on crouching recovery; the i10 and i12 high openers miss.");
+      if (id === "clive" && f === 14)
+        return take("1+2", "The middle hit of df+1,2,1 is high. Use the safe mid Heat Engager instead.");
       if (id === "claudio" && f < 13)
         return take("db+2", "Special low catches crouching recovery at close range. The f+2 high will miss.");
       if (id === "claudio" && f < 15)
@@ -516,6 +550,8 @@ function readings(id: Player) {
             : "df+1";
   const fourteen = id === "claudio"
     ? "At −14 use 3,2 for Heat on upright recovery. If they remain crouched, use d+1+2 instead; the second hit of 3,2 is high."
+    : id === "clive"
+    ? "At −14 use df+1,2,1 on upright recovery for the splat. Against crouching recovery take 1+2; the second hit of the string is high."
     : added(id)
     ? "At −14 use " +
       bolt +
@@ -547,6 +583,8 @@ function readings(id: Player) {
                             : "Buffer forward and neutral, then back with 2. Finish Blue Bolt with 1. Use the shoulder if the launch timing is uncertain.";
   const lowNote = id === "claudio"
     ? "Use ws4 at −11, ws1,1 at −12, FC.df+2,1+2 at −14 and ws2 at −15. Float airborne slides with ws4."
+    : id === "clive"
+    ? "Use ws4 at −11, ws1,2 at −13 and ws2 at −15 on grounded recovery. Airborne slides need an early ws4 float."
     : added(id)
     ? "At −13 use " +
       low +
@@ -1161,6 +1199,28 @@ function readings(id: Player) {
     slots.Paul["qcf+2"][2] =
       "At a close blocked Deathfist, uf+4 launches. If pushback separates you, check b+4,2 reach before committing; otherwise dash guard.";
   }
+  if (id === "clive") {
+    slots.Clive["f+2,1"] = [
+      "ws2", "1+2",
+      "Block the first mid, duck only when the high slash starts, then rise with 2 as it passes. Do not crouch early into f+2,2's mid branch.",
+      "The alternate f+2,2,2 ends in a punishable mid. Stand through all three and take the i13 1+2 if still in range.",
+    ];
+    slots.Clive["2,2,2"] = [
+      "1,2", "1+2",
+      "Guard all hits of the completed string, then take the i10 punish at −11. Do not mash after 2,2; he can stop or choose a different finish.",
+      "The 2,2,1+2 branch changes the ending. Guard the whole animation and check whether it leaves Clive crouching before choosing a high punish.",
+    ];
+    slots.Clive["f+3"] = [
+      "df+1,2,1", "df+2",
+      "Guard the evasive jump and use the i14 wall string only if he lands close and upright. A clean whiff has enough recovery for df+2.",
+      "A late sidestep can be clipped by the jump. Step before lift-off, then confirm the actual miss.",
+    ];
+    slots.Paul["qcf+2"] = [
+      "df+2", "f+1+2",
+      "At a close blocked Deathfist, try the i15 sword launch. The pushback can make it miss, so confirm reach before committing.",
+      "At tip range use the longer f+1+2 only if it reaches during recovery; otherwise take space and guard.",
+    ];
+  }
   const adapt = (text: string) => {
     if (!steve && !drag && !law && !shaheen && !alisa && !bob && !ling && !victor)
       return text;
@@ -1241,6 +1301,28 @@ export function defence(id: Player): DefenceKit {
           timing: "Block the first mid, step left before the second at its interrupt gap, then guard. Punish only when the second swing actually misses.",
           other: "d+1,2",
           change: "The unpowered pair is −9; a blocked full string is safe. Do not press a canned punish into either version.",
+        },
+      );
+    }
+    if (id === "clive") {
+      plans.Clive.unshift(
+        {
+          cue: "Phoenix entry into high or low",
+          move: "b+2",
+          action: "Duck",
+          reply: "ws2",
+          timing: "The sword entry is high. Duck on a confirmed b+2, then launch as the high whiffs; return to standing guard if Clive entered PHX another way.",
+          other: "PHX.2",
+          change: "The stance mid catches an early crouch. Block it and take your turn at −9 rather than swinging during the animation.",
+        },
+        {
+          cue: "Charged Heat mid",
+          move: "H.f+2,2,1*",
+          action: "Interrupt",
+          reply: "1,2",
+          timing: "After the second blocked mid, interrupt the charge before the final guard break. The short release is quicker, so practise both recordings.",
+          other: "H.f+2,2,1",
+          change: "Guard the uncharged finish: it is safe at −9. Do not force an i10 punish into it.",
         },
       );
     }

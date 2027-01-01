@@ -39,6 +39,12 @@ const sections = [
       "Choose the Starburst route, time Burst after the dash jab and shorten Claudio’s wall finish as the splat falls.",
   },
   {
+    title: "Clive",
+    href: "/clive",
+    description:
+      "Route Clive’s sword launch through Updraft, choose Phoenix Shift carry, spend Heat before Tornado and defend with his real punish ladder.",
+  },
+  {
     title: "Nina",
     href: "/nina",
     description:
