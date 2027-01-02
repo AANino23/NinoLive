@@ -110,6 +110,7 @@
 .azucena.azucena.azucena { --red: #09665f; --surface: #e6faf6; --line-accent: #4dc7ac; }
 .claudio.claudio.claudio { --red: #2754a1; --surface: #eaf2ff; --line-accent: #86a9ec; }
 .clive.clive.clive { --red: #a93b1e; --surface: #fff0e8; --line-accent: #e59b6d; }
+.deviljin.deviljin.deviljin { --red: #8d2343; --surface: #fff0f4; --line-accent: #d27c9b; }
 .nina.nina.nina {
   --red: #8f1f57;
   --surface: #fdeff6;
@@ -122,6 +123,7 @@
 .azucena h1,
 .claudio h1,
 .clive h1,
+.deviljin h1,
 .nina h1,
 .victor h1,
 .ling h1,
@@ -131,10 +133,10 @@
 .dragunov h1 {
   font-size: clamp(28px, 8vw, 60px);
 }
-:is(.steve, .dragunov, .law, .shaheen, .alisa, .bob, .ling, .victor, .nina, .anna, .armorking, .asuka, .azucena, .claudio, .clive) [data-kind="Cancel"] {
+:is(.steve, .dragunov, .law, .shaheen, .alisa, .bob, .ling, .victor, .nina, .anna, .armorking, .asuka, .azucena, .claudio, .clive, .deviljin) [data-kind="Cancel"] {
   background: #fff4d8;
   box-shadow: inset 0 0 0 1px #dbb958;
 }
-:is(.steve, .dragunov, .law, .shaheen, .alisa, .bob, .ling, .victor, .nina, .anna, .armorking, .asuka, .azucena, .claudio, .clive) [data-kind="Stance"] {
+:is(.steve, .dragunov, .law, .shaheen, .alisa, .bob, .ling, .victor, .nina, .anna, .armorking, .asuka, .azucena, .claudio, .clive, .deviljin) [data-kind="Stance"] {
   background: var(--surface);
 }

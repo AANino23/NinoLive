@@ -71,6 +71,7 @@ export const GUIDE_OKIZEME_SLUGS: Record<GuideCharacterId, string> = {
   nina: "nina",
   claudio: "claudio",
   clive: "clive",
+  "devil-jin": "devil-jin",
 };
 
 /** Matchup lists label the player's own character "X (mirror)". */

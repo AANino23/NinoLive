@@ -38,6 +38,7 @@ const aliases: Record<string, string> = {
   bryan: "Bryan Fury",
   claudio: "Claudio Serafino",
   clive: "Clive Rosfield Final Fantasy XVI",
+  "devil-jin": "Devil Jin Kazama DJ DVJ Mishima",
   dragunov: "Sergei Dragunov",
   kazuya: "Kazuya Mishima",
   lars: "Lars Alexandersson",
@@ -143,6 +144,7 @@ function Fighter({
 }) {
   const slug = guide.href.slice(1);
   const wide = slug === "roger" || slug === "fahkumram";
+  const winged = slug === "devil-jin";
   return (
     <li className={styles.fighter} data-fighter={slug}>
       <Link
@@ -154,8 +156,8 @@ function Fighter({
         <span className={styles.portrait}>
           <Image
             src={"/fighters/" + slug + ".webp"}
-            width={wide ? 720 : 480}
-            height={wide ? 847 : 530}
+            width={winged ? 620 : wide ? 720 : 480}
+            height={winged ? 421 : wide ? 847 : 530}
             unoptimized
             alt=""
             draggable={false}

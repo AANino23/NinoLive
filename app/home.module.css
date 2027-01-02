@@ -431,6 +431,12 @@
   --tone: #da83be;
   --right: -4%;
 }
+.fighter[data-fighter="devil-jin"] {
+  --tone: #944566;
+  --size: 155%;
+  --right: -27%;
+  --top: 0%;
+}
 .fighter[data-fighter="bob"] {
   --tone: #e3784e;
   --size: 111%;

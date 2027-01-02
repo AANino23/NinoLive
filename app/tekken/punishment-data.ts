@@ -16,7 +16,7 @@ export type GuideCharacterId =
   | "lars"
   | "bryan"
   | "roger"
-  | "nina" | "anna" | "armor-king" | "asuka" | "azucena" | "claudio" | "clive";
+  | "nina" | "anna" | "armor-king" | "asuka" | "azucena" | "claudio" | "clive" | "devil-jin";
 
 export type PunishTier = {
   frames: string;
@@ -49,6 +49,23 @@ export type CharacterPunishProfile = {
 };
 
 export const CHARACTER_PROFILES: Record<GuideCharacterId, CharacterPunishProfile> = {
+  // Wavu punishers and the live Okizeme move feed, checked 2 January 2027.
+  "devil-jin": {
+    displayName: "Devil Jin",
+    whiffPunish: "f,n,d,df:2 / f,F+2",
+    ladder: [
+      { frames: "i10", move: "1,1,2", note: "High-high-mid Flash Punch; use only on an upright recovery." },
+      { frames: "i12", move: "b+1,2", note: "High-mid with strong reach; the opener still misses a crouch." },
+      { frames: "i13", move: "df+4,4", note: "Two mids for a crouching recovery. The finished string is punishable on guard." },
+      { frames: "i14", move: "b+2,3", note: "High-mid Heat Engager. Electric is a stricter execution option, not the automatic tier." },
+      { frames: "i15", move: "d+3+4", launch: true, note: "Two-mid can-can launch at close range; confirm pushback." },
+    ],
+    crouchLadder: [
+      { frames: "i11", move: "ws4,4", note: "Rising mid pair; spike on a confirmed punish." },
+      { frames: "i13", move: "ws1,2", note: "Two rising mids; the high alternative ws1,4 can miss a low recovery." },
+      { frames: "i14", move: "ws2", launch: true, note: "Instant Tornado from a grounded low stagger; float airborne slides early." },
+    ],
+  },
   // Wavu punishers and TekkenDocs Season 3 guide, checked 1 Jan 2027.
   clive: {
     displayName: "Clive",

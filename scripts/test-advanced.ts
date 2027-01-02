@@ -1084,3 +1084,61 @@ for (const [id, standing, rising, burst] of [
     "walls",
   );
 }
+
+// Devil Jin's high electric, instant-Tornado rising launcher and Heat Crow
+// decisions must not collapse into a generic Mishima punish plan.
+{
+  const id = "devil-jin" as const;
+  const { starters, walls, carry, sources } = await import("../app/devil-jin/routes.ts");
+  const { positions, wake, throws, drills, focus } = await import("../app/devil-jin/pressure.ts");
+  const moves: Guide["moves"] = (await import("../app/devil-jin/moves.json", { with: { type: "json" } })).default;
+  const commands = new Set(moves.map((m) => m.command));
+  const kit = defence(id);
+  const byId = new Map(starters.map((s) => [s.id, s]));
+  assert.equal(byId.size, starters.length);
+  assert(starters.length >= 10 && walls.length >= 5 && carry.length === 4);
+  for (const group of groups) assert(starters.some((s) => s.group === group));
+  for (const start of starters) {
+    if (start.id !== "parry") assert(commands.has(clipCommand(start.opener.input)), start.id + " opener missing from Devil Jin feed");
+    for (const route of start.routes) {
+      assert(route.steps.length && route.ref in sources, start.id + "/" + route.label + " has no route source");
+      for (const step of route.steps) assert(commands.has(clipCommand(step.input)), start.id + ": " + step.input + " missing from Devil Jin feed");
+    }
+  }
+  for (const route of walls) for (const step of route.steps)
+    assert(commands.has(clipCommand(step.input)), "Devil Jin wall: " + step.input);
+  assert.equal(byId.get("electric")!.opener.input, "f,n,d,df:2");
+  assert.equal(byId.get("rising")!.opener.event, "T!");
+  assert.equal(byId.get("sweep")!.opener.event, "T!");
+  assert.equal(byId.get("heatSweep")!.opener.input, "H.f,n,d,DF+4,3");
+  assert.deepEqual(byId.get("heatDash")!.routes[0].steps.map((s) => s.input), ["3,1,2", "ws1,1", "MCR.4,2,1+2"]);
+  assert(sameRoutes(starters, byId.get("canCan")!, byId.get("canCan")!.routes[0]).some((x) => x.other.id === "counterPedal"));
+  const burst = byId.get("counterPedal")!.routes.find((r) => r.label === "Heat Burst → Dash")!.steps;
+  const burstAt = burst.findIndex((s) => s.event === "Heat Burst");
+  assert.equal(burst[burstAt - 1].input, "df+3,2,4", "Burst follows the complete Tornado");
+  assert.equal(burst[burstAt + 2].input, "MCR.2,2");
+  assert.equal(burst[burstAt + 2].event, "Heat Dash");
+  assert.equal(kit.punish(examples[1])?.input, "1,1,2");
+  assert.equal(kit.punish(examples[4])?.input, "b+2,3");
+  assert.equal(kit.punish(examples[5])?.input, "d+3+4");
+  assert.equal(kit.punish(examples[8])?.input, "ws1,2");
+  assert.equal(kit.punish(examples[9])?.input, "ws2");
+  assert.equal(kit.punish({ ...examples[4], crouches: true })?.input, "df+4,4");
+  assert.equal(kit.punish({ ...examples[11], command: "FC.df,d,DF+3", block: "-23a" })?.input, "ws3");
+  assert.equal(kit.plans["Devil Jin"][0].action, "SSR");
+  assert.match(kit.plans["Devil Jin"][0].timing, /crouch/);
+  assert.equal(kit.plans["Devil Jin"][1].move, "H.MCR.1+2");
+  assert.equal(kit.plans.Bryan.find((p) => p.move === "qcb+3")?.reply, "ws1,2");
+  for (const opponent of TEKKEN_ROSTER) {
+    assert(kit.plans[opponent].length >= 2, "Devil Jin missing " + opponent);
+    assert(focus[getMatchupDataName(opponent)], "Devil Jin focus missing " + opponent);
+    for (const plan of kit.plans[opponent])
+      for (const reply of [plan.reply, plan.alternative])
+        if (reply && !["whiff", "guard", "parry"].includes(reply))
+          assert(commands.has(clipCommand(reply)), `Devil Jin vs ${opponent}: ${reply} missing from move feed`);
+  }
+  assert(positions.some((p) => p.name === "Crow entry test"));
+  assert(wake.Wall.length >= 3 && throws.some((t) => t.break === "1+2") && drills.length >= 8);
+  for (const distance of carry) assert(walls[distance.wall]);
+  console.log(id, starters.length, "starts", walls.length, "walls", moves.length, "moves", Object.values(kit.plans).flat().length, "defence situations");
+}

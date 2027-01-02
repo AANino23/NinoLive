@@ -22,14 +22,40 @@ type Player =
   | "asuka"
   | "azucena"
   | "claudio"
-  | "clive";
+  | "clive"
+  | "devil-jin";
 const additions: Record<
-  "anna" | "armor-king" | "asuka" | "azucena" | "claudio" | "clive",
+  "anna" | "armor-king" | "asuka" | "azucena" | "claudio" | "clive" | "devil-jin",
   Pick<
     DefenceKit,
     "player" | "slug" | "launch" | "followUp" | "whiff" | "source" | "extra"
   >
 > = {
+  "devil-jin": {
+    player: "Devil Jin",
+    slug: "devil-jin",
+    launch: {
+      parry: "parry",
+      "f,n,d,df:2": "electric",
+      "d+3+4": "canCan",
+      ws2: "rising",
+      "b+4": "counterPedal",
+      "f,F+4": "counterShaft",
+      ws3: "counterKnee",
+      "f,n,d,DF+4,1+2": "sweep",
+      "H.f,n,d,DF+4,3": "heatSweep",
+      "MCR.3": "crowCounter",
+    },
+    followUp: { "MCR.2,2": ["heatDash", "In Heat; hold forward on second mid"] },
+    whiff: ["f,n,d,df:2", "f,F+2"],
+    source: "https://wavu.wiki/t/Devil_Jin_punishers",
+    extra: [
+      ["1,1,2", "i10 · standing", "High-high-mid Flash Punch; the last hit is -17 if blocked."],
+      ["b+2,3", "i14 · standing", "High-mid Heat Engager. Test reach and confirm upright recovery."],
+      ["ws2", "i14 · rising", "Instant Tornado launch on a grounded low stagger."],
+      ["ws3", "Airborne slide", "Float an airborne blocked slide early, then choose the follow-up by height."],
+    ],
+  },
   clive: {
     player: "Clive",
     slug: "clive",
@@ -228,7 +254,7 @@ function answer(id: Player, m: Move): Window | null {
     return {
       frames: 23,
       crouch: true,
-      input: id === "azucena" ? "ws4,1" : id === "shaheen" ? "ws1" : "ws4",
+      input: id === "azucena" ? "ws4,1" : id === "shaheen" ? "ws1" : id === "devil-jin" ? "ws3" : "ws4",
       note:
         id === "asuka"
           ? "Float with the rising mid at close range and take the slide pickup."
@@ -238,7 +264,7 @@ function answer(id: Player, m: Move): Window | null {
     return {
       frames: 33,
       crouch: true,
-      input: id === "azucena" ? "ws4,1" : "ws4",
+      input: id === "azucena" ? "ws4,1" : id === "devil-jin" ? "ws3" : "ws4",
       note: "Float the slide before she lands.",
     };
   if (id === "bob" && m.command === "AOP.3+4" && /^-33a?$/.test(m.block))
@@ -260,10 +286,15 @@ function answer(id: Player, m: Move): Window | null {
       azucena: "FC.d+1",
       claudio: "db+1",
       clive: "d+1",
+      "devil-jin": "db+1",
     }[id];
     if (crouch && f === 10)
       return take(jab, "Stay crouched and check jab range.");
     if (m.crouches && !crouch) {
+      if (id === "devil-jin") {
+        if (f < 13) return take("db+1", "Only a close crouch jab reaches this short window; the standing punish starts high.");
+        if (f === 13 || f === 14) return take("df+4,4", "Two mids catch crouching recovery; b+2,3 begins high.");
+      }
       if (id === "clive" && f < 13)
         return take("df+1", "Mid check on crouching recovery; the i10 and i12 high openers miss.");
       if (id === "clive" && f === 14)
@@ -505,7 +536,7 @@ function readings(id: Player) {
     ling = id === "ling",
     victor = id === "victor",
     nina = id === "nina";
-  const quickRise = id === "anna" ? "ws3" : steve ? "WS.1" : "ws4";
+  const quickRise = id === "anna" || id === "devil-jin" ? "ws3" : steve ? "WS.1" : "ws4";
   const jab = punish(10),
     pair = punish(12),
     shoulder = punish(13),
@@ -520,7 +551,9 @@ function readings(id: Player) {
   const fahk = id === "fahkumram";
   // Xiaoyu's d+1 is Sunset Fan, so her quick duck under a high is d+2.
   const crouchJab =
-    id === "claudio"
+    id === "devil-jin"
+      ? "db+1"
+      : id === "claudio"
       ? "db+1"
       : id === "azucena"
       ? "db+1"
@@ -548,7 +581,9 @@ function readings(id: Player) {
           : feng
             ? "b+4"
             : "df+1";
-  const fourteen = id === "claudio"
+  const fourteen = id === "devil-jin"
+    ? "At -14 take b+2,3 on upright recovery for Heat. Against crouching recovery use the two-mid df+4,4; the high opener of b+2,3 misses. Electric at this window is an execution read, not the automatic punish."
+    : id === "claudio"
     ? "At −14 use 3,2 for Heat on upright recovery. If they remain crouched, use d+1+2 instead; the second hit of 3,2 is high."
     : id === "clive"
     ? "At −14 use df+1,2,1 on upright recovery for the splat. Against crouching recovery take 1+2; the second hit of the string is high."
@@ -581,7 +616,9 @@ function readings(id: Player) {
                           : feng
                             ? "Take the shoulder at −14. Save the hopkick for −15."
                             : "Buffer forward and neutral, then back with 2. Finish Blue Bolt with 1. Use the shoulder if the launch timing is uncertain.";
-  const lowNote = id === "claudio"
+  const lowNote = id === "devil-jin"
+    ? "Use ws4,4 at -11, ws1,2 at -13 and ws2 at -14 on grounded recovery. Float an airborne slide early with ws3."
+    : id === "claudio"
     ? "Use ws4 at −11, ws1,1 at −12, FC.df+2,1+2 at −14 and ws2 at −15. Float airborne slides with ws4."
     : id === "clive"
     ? "Use ws4 at −11, ws1,2 at −13 and ws2 at −15 on grounded recovery. Airborne slides need an early ws4 float."
@@ -1326,6 +1363,30 @@ export function defence(id: Player): DefenceKit {
         },
       );
     }
+    if (id === "devil-jin") {
+      plans["Devil Jin"].unshift(
+        {
+          cue: "Mirror wavedash",
+          move: "f,n,d,DF+4",
+          action: "SSR",
+          reply: "ws2",
+          timing: "Step right before the dash attack becomes active, then crouch and block the sweep. On a blocked grounded sweep, launch with i14 ws2. A realigned wave can catch the step, so re-block when he delays.",
+          other: "f,F+2",
+          change: "The approaching mid is safe at -8. Do not treat the electric high and the mid as the same recovery window.",
+        },
+        {
+          cue: "Crow high in Heat",
+          move: "H.MCR.1+2",
+          action: "Duck",
+          reply: "ws2",
+          timing: "The unblockable is a high. Crouch on the Crow animation only after identifying the Heat version, then launch the whiff.",
+          other: "MCR.2,2",
+          change: "The homing two-mid pair catches a crouch. Stand guard, then take the i14 rising punish only if he did not Heat Dash.",
+        },
+      );
+      plans.Bryan.find((p) => p.move === "qcb+3")!.alternative = undefined;
+      plans.Dragunov.find((p) => p.move === "b+4,2,1")!.timing = "Stand through both mids, duck the final high, then rise with ws2 as the arm clears. If Dragunov cancels into Sneak, guard the next stance attack instead.";
+    }
     for (const opponent of ["Law", "Shaheen", "Lee", "Xiaoyu"] as const) {
       if (id === "claudio") break;
       const x = opponent === "Xiaoyu";
@@ -1337,7 +1398,7 @@ export function defence(id: Player): DefenceKit {
             ? "FC.df,d,df+3"
             : "FC.df,d,DF+3",
         action: "Block low",
-        reply: id === "azucena" ? "ws4,1" : "ws4",
+        reply: id === "azucena" ? "ws4,1" : id === "devil-jin" ? "ws3" : "ws4",
         timing:
           opponent === "Lee"
             ? "Float only on a deep block. At the tip Lee can recover at −9."

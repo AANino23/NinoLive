@@ -206,32 +206,12 @@ export const EXTRA_OPPONENT_PUNISHES: Record<string, OpponentPunishableMove[]> =
     }
   ],
   "Devil Jin": [
-    {
-      "move": "df+2",
-      "minus": 15,
-      "note": "Mid launcher half of the wavedash 50/50."
-    },
-    {
-      "move": "df+1,2",
-      "minus": 14,
-      "note": "String ender. Do not duck early."
-    },
-    {
-      "move": "b+3",
-      "minus": 18,
-      "note": "Range mid poke — punish every block."
-    },
-    {
-      "move": "f+4",
-      "minus": 23,
-      "crouching": true,
-      "note": "Hellsweep variant — block low, launch."
-    },
-    {
-      "move": "ws2",
-      "minus": 18,
-      "note": "While-standing launcher on block."
-    }
+    { move: "1,1,2", minus: 17, note: "Wait for the final mid before launching; 1,1 alone is safe." },
+    { move: "d+3+4", minus: 15, note: "Both can-can hits are mids. Punish the completed launcher at close range." },
+    { move: "b+2,3", minus: 14, note: "High-mid Heat Engager; check reach and low recovery." },
+    { move: "MCR.2,2", minus: 14, crouching: true, note: "Two homing mids. Without Heat Dash, Devil Jin recovers crouching." },
+    { move: "f,n,d,DF+4", minus: 23, crouching: true, note: "Blocked Hellsweep: take a grounded crouching launch." },
+    { move: "ws2", minus: 11, note: "Rising Tornado launcher; block and take an i11 punish." }
   ],
   // Dragunov entries reviewed against TekkenDocs, 2026-09-22.
   "Dragunov": [

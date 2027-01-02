@@ -219,24 +219,13 @@ export const OPPONENT_PROFILES: Record<string, OpponentProfile> = {
   "Devil Jin": {
     slug: "devil-jin",
     archetype: "Wavedash 50/50s and aerial control",
-    gamePlan: "Devil Jin's threat is the wavedash mix between hellsweep and mid launcher, backed by lasers and flight nonsense",
-    watchFor: ["The wavedash mix low. Launch blocked hellsweep every single time — it is the matchup.","The other half of the 50/50. Do not duck early out of fear.","High that ends rounds on counter hit. Weave under it for a free launch."],
+    gamePlan: "Devil Jin mixes electric high, ff+2 mid and a launch-punishable wavedash low. SSR into immediate crouch challenges an unaligned dash; re-block when he corrects his angle. Distinguish the mid Crow pair from its Heat-only high unblockable.",
+    watchFor: ["Blocked Hellsweep is -23c: take the grounded crouching launch, not a standing punish.", "df+1,2 ends high; df+1,4 is the mid branch.", "MCR.2,2 homes but is -14c outside Heat Dash. Crouch the Heat Crow unblockable."],
     threats: [
-        {
-            "label": "Hellsweep (f+4)",
-            "search": "f+4",
-            "note": "The wavedash mix low. Launch blocked hellsweep every single time — it is the matchup."
-        },
-        {
-            "label": "Mid launcher (d+2)",
-            "search": "d+2",
-            "note": "The other half of the 50/50. Do not duck early out of fear."
-        },
-        {
-            "label": "Electric (f,n,d,df+2)",
-            "search": "f,n,d,DF+2",
-            "note": "High that ends rounds on counter hit. Weave under it for a free launch."
-        }
+      { label: "Hellsweep", search: "f,n,d,DF+4", note: "Low, -23c when blocked. The 1+2 follow-up spends Tornado only on hit." },
+      { label: "Demon Paw", search: "f,F+2", note: "Reaching mid Heat Engager, safe at -8; do not try to block-punish it." },
+      { label: "Electric", search: "f,n,d,df:2", note: "High and +5 on block. Duck on a read, then confirm the whiff." },
+      { label: "Mourning Crow homing pair", search: "MCR.2,2", note: "Mid-mid, -14c without Heat Dash. Watch for the hold-forward Dash in Heat." }
     ],
   },
   "Dragunov": {

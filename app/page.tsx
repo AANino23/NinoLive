@@ -45,6 +45,12 @@ const sections = [
       "Route Clive’s sword launch through Updraft, choose Phoenix Shift carry, spend Heat before Tornado and defend with his real punish ladder.",
   },
   {
+    title: "Devil Jin",
+    href: "/devil-jin",
+    description:
+      "Route electric and hellsweep launches, time Mourning Crow Heat Dash, and choose the wall finish by splat height.",
+  },
+  {
     title: "Nina",
     href: "/nina",
     description:
